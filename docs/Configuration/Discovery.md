@@ -25,11 +25,15 @@ The configuration for the Discovery Page is divided into several sections:
 
 - **selectableRows**: Boolean to enable selection of rows in tables.
 - **expandableRows**: Boolean to allow rows to be expandable for more details.
+- **sortOrderField**: Name of the metadata field that sets the order of the rows, `sort_order` by default. The
+  field holds a natural number; the lowest number is the top row, and studies without one come last. Use dots
+  for a nested field, e.g. `study_metadata.rank`. The field does not need a column.
 
 ```json
 "tableConfig": {
   "selectableRows": true,
-  "expandableRows": true
+  "expandableRows": true,
+  "sortOrderField": "sort_order"
 }
 ```
 

@@ -28,7 +28,11 @@ import { useStudiesWithIds } from '../useStudiesWithIds';
 import { useAuthzMappings } from '../useAuthzMappings';
 import { prepareStudies } from '../prepareStudies';
 import filterByAccessLevels from '../processData/filterByAccessLevels';
-import { filterByTags, processTagCategoryData } from '../processData';
+import {
+  filterByTags,
+  processTagCategoryData,
+  sortByOrderField,
+} from '../processData';
 import {
   buildKeywordQuery,
   keywordSearchOptions,
@@ -475,9 +479,15 @@ export const useLoadAllData = ({
     [accessLevelFiltered, searchTerms.selectedTags, discoveryConfig],
   );
 
+  // the table sorts on top of this order when a column header is clicked
+  const orderedData = useMemo(
+    () => sortByOrderField(filteredByTags, discoveryConfig),
+    [filteredByTags, discoveryConfig],
+  );
+
   // TODO: determine if this is even needed
   const { paginatedData } = usePagination({
-    data: filteredByTags,
+    data: orderedData,
     pagination,
   });
 
@@ -502,7 +512,7 @@ export const useLoadAllData = ({
   ]);
 
   return {
-    data: manualSortingAndPagination ? paginatedData : filteredByTags,
+    data: manualSortingAndPagination ? paginatedData : orderedData,
     hits: filteredByTags.length,
     missingIdCount: missingIdCount ?? 0,
     clearSearch: clearSearchTerms,

@@ -196,6 +196,7 @@ interface DiscoveryTableConfig {
   expandableRows?: boolean;
   expandingRowRenderFunction?: string;
   size?: string;
+  sortOrderField?: string; // field with the natural number that orders the rows, default sort_order
 }
 
 export interface DiscoveryPageTitle {
