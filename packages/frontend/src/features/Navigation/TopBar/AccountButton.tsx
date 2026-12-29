@@ -11,7 +11,13 @@ import {
 } from '@gen3/core';
 import { IconButton, TopIconButtonProps } from './IconButton';
 
-type TopBarAccountButtonProps = Omit<TopIconButtonProps, 'name'>;
+interface TopBarAccountButtonProps extends Omit<TopIconButtonProps, 'name'> {
+  /** false shows the user name as plain text instead of a link to the Profile page */
+  link?: boolean;
+}
+
+// without a link nothing reacts to the pointer
+const PLAIN_TEXT_CLASSNAMES = { button: 'hover:border-transparent' };
 
 export const AccountButton = ({
   leftIcon = undefined,
@@ -19,6 +25,7 @@ export const AccountButton = ({
   iconSize = 'md',
   classNames = {},
   tooltip = 'See account profile',
+  link = true,
 }: TopBarAccountButtonProps) => {
   const classNamesDefaults = {
     root: `flex items-center align-middle px-2 my-2`,
@@ -74,9 +81,16 @@ export const AccountButton = ({
       leftIcon={leftIcon}
       rightIcon={rightIcon}
       iconSize={iconSize}
-      classNames={mergedClassnames}
-      clickHandler={handleSelected}
-      tooltip={tooltip}
+      classNames={
+        link
+          ? mergedClassnames
+          : mergeDefaultTailwindClassnames(
+              mergedClassnames,
+              PLAIN_TEXT_CLASSNAMES,
+            )
+      }
+      clickHandler={link ? handleSelected : undefined}
+      tooltip={link ? tooltip : undefined}
     />
   );
 };

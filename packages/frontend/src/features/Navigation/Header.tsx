@@ -52,6 +52,7 @@ const Header =  React.forwardRef<HTMLDivElement, HeaderProps>(
         items={topBar.items}
         loginButtonVisibility={topBar?.loginButtonVisibility}
         externalLoginUrl={topBar?.externalLoginUrl}
+        accountLink={topBar?.accountLink}
         classNames={{ ...topBar.classNames }}
         itemClassnames={{ ...topBar.itemClassnames }}
       />

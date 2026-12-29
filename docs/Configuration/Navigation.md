@@ -95,6 +95,15 @@ where:
    "loginButtonVisibility": "logoutOnly"
 ```
 
+Account Link
+
+- **accountLink** (optional): whether the user name in the top bar links to the Profile page. Default `true`; with
+  `false` the user name is plain text.
+
+```
+   "accountLink": false
+```
+
 ### Example Configuration
 
 Below is an example of a navigation configuration with navigation and topBar sections:

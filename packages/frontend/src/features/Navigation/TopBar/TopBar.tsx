@@ -116,6 +116,7 @@ const TopBar = ({
   items,
   loginButtonVisibility = LoginButtonVisibility.Hidden,
   externalLoginUrl,
+  accountLink = true,
   classNames = {},
   itemClassnames = {},
 }: TopBarProps) => {
@@ -163,7 +164,10 @@ const TopBar = ({
           {loginButtonVisibility != LoginButtonVisibility.Hidden ? (
             <>
               <span className="flex items-center align-middle [&>*:only-child]:hidden">
-                <AccountButton classNames={mergedItemClassnames} />
+                <AccountButton
+                  classNames={mergedItemClassnames}
+                  link={accountLink}
+                />
                 <Divider
                   size="md"
                   classNames={{
