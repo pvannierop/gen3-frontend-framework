@@ -7,6 +7,7 @@ import {
   paginateData,
   processTagCategoryData,
   searchData,
+  sortByOrderField,
   sortData,
 } from '../../features/Discovery/DataLoaders/processData';
 import {
@@ -72,6 +73,8 @@ const processData = async (
   );
   // Next: Filter by Tags
   processedData = filterByTags(processedData, selectedTags, discoveryConfig);
+  // Then: base order of the studies, kept when no column is sorted
+  processedData = sortByOrderField(processedData, discoveryConfig);
   // Then: Sort columns
   processedData = sortData(processedData, sorting);
   // Finally: Pagination
