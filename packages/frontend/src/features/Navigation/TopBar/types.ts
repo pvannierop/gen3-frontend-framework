@@ -8,6 +8,7 @@ export interface TopBarProps {
   readonly items: TopBarItems[];
   readonly loginButtonVisibility?: LoginButtonVisibility;
   readonly externalLoginUrl?: string;
+  readonly accountLink?: boolean;
   readonly classNames?: StylingOverrideWithMergeControl;
   readonly itemClassnames?: StylingOverrideWithMergeControl;
 }
