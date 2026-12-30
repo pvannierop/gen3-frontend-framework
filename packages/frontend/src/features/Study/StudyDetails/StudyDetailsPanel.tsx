@@ -4,6 +4,7 @@ import { Tabs, Text } from '@mantine/core';
 import type { JSONObject } from '@gen3/core';
 import type { StudyDetailView } from '../types';
 import StudyGroupPanel from './StudyGroupPanel';
+import { groupHasContent } from './groupHasContent';
 import { JSONPath } from 'jsonpath-plus';
 
 export interface StudyDetailsPanelProps {
@@ -43,12 +44,21 @@ const StudyDetailsPanel = ({
           })}
         </Tabs.List>
         {studyConfig.tabs.map((tab) => {
+          const isEmpty = !tab.groups.some((group) =>
+            groupHasContent(data, group),
+          );
           return (
             <Tabs.Panel
               value={tab.tabName}
               key={`${tab.tabName}-details-tab-panel`}
             >
-              <StudyGroupPanel data={data} groups={tab.groups} />
+              {isEmpty && studyConfig.emptyTabText ? (
+                <Text size="sm" className="my-4 px-1">
+                  {studyConfig.emptyTabText}
+                </Text>
+              ) : (
+                <StudyGroupPanel data={data} groups={tab.groups} />
+              )}
             </Tabs.Panel>
           );
         })}

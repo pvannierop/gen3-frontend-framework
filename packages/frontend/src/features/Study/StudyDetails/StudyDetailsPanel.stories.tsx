@@ -101,3 +101,31 @@ export const LoggedIn: Story = {
     },
   },
 };
+
+/** `emptyTabText` is shown on a tab none of whose groups has content */
+export const EmptyTab: Story = {
+  args: {
+    data: { title: 'Example study' },
+    studyConfig: {
+      headerField: 'title',
+      emptyTabText: 'Not available for this data set.',
+      tabs: [
+        {
+          tabName: 'Clinical data',
+          groups: [
+            {
+              header: 'Clinical data files',
+              fields: [
+                {
+                  name: 'Clinical data files',
+                  field: 'clinical_files',
+                  contentType: 'dataDownloadList',
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  },
+};
