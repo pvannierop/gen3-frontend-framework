@@ -40,11 +40,14 @@ export interface DownloadButtonsRowProps {
   readonly dataObjectField?: string;
   /** Show the Download All Files button (or its Login to variant); default true. */
   readonly enableDownloadAllFiles?: boolean;
+  /** Section added to the name of the Download All Files zip; default none. */
+  readonly zipFilenameSection?: string;
 }
 const DownloadButtonsRow = ({
   data,
   dataObjectField,
   enableDownloadAllFiles = true,
+  zipFilenameSection,
 }: DownloadButtonsRowProps) => {
   const { discoveryConfig } = useDiscoveryContext();
   const uidField = discoveryConfig.minimalFieldMapping.uid;
@@ -304,6 +307,7 @@ const DownloadButtonsRow = ({
               buttonConfig={downloadAllFilesButtonConfig}
               selectedResources={zipSelectedResources}
               exportDataFields={zipExportDataFields}
+              filenameSection={zipFilenameSection}
               variant="outline"
               size="sm"
             />

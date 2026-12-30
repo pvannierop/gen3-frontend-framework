@@ -13,15 +13,21 @@
  *   If not provided, it is excluded from the filename.
  * @param {string} [hostname=''] - An optional hostname that is prepended to the filename.
  *   If not provided, it is excluded from the filename.
+ * @param {string} [section=''] - An optional part of the study, e.g. 'clinical-data', added after the GUID.
+ *   Characters other than letters, digits, '.', '_' and '-' become '-'.
  * @returns {string} The generated filename based on the given parameters.
  */
 const generateFilenameWithoutPrefix = (
   fileCategory: string,
   guid: string = '',
+  section: string = '',
 ): string => {
   const hostname: string = window.location.hostname;
   const currentDateString = new Date(Date.now()).toISOString().slice(0, 10);
-  const filenamePrefix = `${hostname}${guid ? `-${guid}` : ''}-${currentDateString}`;
+  const safeSection = section.replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '');
+  const filenamePrefix = [hostname, guid, safeSection, currentDateString]
+    .filter(Boolean)
+    .join('-');
   switch (fileCategory) {
     case 'metadata':
       return `${filenamePrefix}-meta`;

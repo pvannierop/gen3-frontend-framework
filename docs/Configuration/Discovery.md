@@ -251,11 +251,16 @@ Explorer's row details) decides how its value is shown:
 - `block`: the value without a label; arrays and objects as nested lists.
 - `tags`: the record's tags.
 - `accessDescriptor`: whether the user has access to the record.
-- `dataDownloadList`: the record's files, with download buttons.
+- `dataDownloadList`: the record's files, with download buttons, see below.
 - `table`: the value as a table, see below.
 
 Some types have an alternative renderer, chosen with the field's `renderer`: `string` has
 `yearOfBirthRestricted`, `linkList` has `linkWithTitle`.
+
+### File list (`dataDownloadList`)
+
+- `params.zipFilenameSection` (default: none): text added to the name of the list's _Download All Files_ zip, between
+  the study's ID and the date, e.g. `"clinical-data"`.
 
 ### Table (`table`)
 
