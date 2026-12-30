@@ -371,6 +371,8 @@ const DiscoveryTable = ({
         boxShadow: '0 -2px 0px 0px var(--table-border-color) inset',
         width: '100%',
         fontSize: `var(--mantine-font-size-${size})`,
+        // as the other cells: the hover color must not fade in here only
+        transition: 'padding 150ms ease-in-out',
       },
     },
     mantineTableHeadCellProps: {
