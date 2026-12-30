@@ -26,6 +26,23 @@ describe('checkRouteAccess', () => {
     );
   });
 
+  it.each([true, false])(
+    'treats notFound routes as unavailable, but not other sites (logged in: %s)',
+    (loggedIn) => {
+      const config: AuthorizedRoutesConfig = {
+        routes: {
+          '/Public': { loginRequired: false },
+          '*': { notFound: true },
+        },
+      };
+      const status = (href: string) =>
+        checkRouteAccess(href, {}, config, loggedIn, false);
+      expect(status('/Other')).toBe(LinkAuthStatus.Unauthorized);
+      expect(status('/Public')).toBe(LinkAuthStatus.Authorized);
+      expect(status('https://example.org/')).toBe(LinkAuthStatus.Authorized);
+    },
+  );
+
   it('reports pending, not login required, while the session is resolving', () => {
     expect(
       checkRouteAccess('/DataLibrary', {}, routesConfig, false, true),

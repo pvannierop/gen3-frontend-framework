@@ -73,6 +73,43 @@ path; for example, to an access request page. Without redirect403 the user sees 
 
 Will only allow users with the `/pages/see-workspace` resource to view the /Workspace page.
 
+### Pages that are not used
+
+With `notFound` a route gives the 404 page, to users who are logged in and to those who are not. The other settings of
+the route are not used.
+
+```
+"/Submission": {
+  "notFound": true
+}
+```
+
+On the `*` key it switches off every page that is not listed:
+
+```
+{
+  "routes": {
+    "/": {
+      "loginRequired": false
+    },
+    "/Discovery": {
+      "loginRequired": true
+    },
+    "*": {
+      "notFound": true
+    }
+  }
+}
+```
+
+- The home page (`"/"`) and static pages need a key of their own, or they are not found either.
+- The Login, 401, 403 and 404 pages are always available.
+- API calls, images, scripts, styles and fonts are not affected. Other files in `public`, such as PDFs, need a key, e.g.
+  `"/documents": { "loginRequired": false }`.
+- The option is about pages: the API behind a page stays available.
+- The proxy's list of pages is generated at build time (`npm run build:middlewarePaths`), so build again after adding
+  `notFound` to a route.
+
 ### Using Arborist permission tuples
 
 In Arborist a permission is the tuple (resource, service, method), not the resource path alone. A user can have
