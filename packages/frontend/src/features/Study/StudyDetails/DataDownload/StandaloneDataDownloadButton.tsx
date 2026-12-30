@@ -83,8 +83,8 @@ const StandaloneDataDownloadButton = ({
       (!isUserLoggedIn && !hasAnonymousAccess) ||
       missingRequiredIdentityProviders.length > 0;
     return (
-      <div className="flex items-center gap-3 py-1 border-b border-gray-300">
-        <div className="flex-1 min-w-0 break-words text-sm">{title}</div>
+      <div className="flex flex-wrap items-center gap-3 py-1 border-b border-gray-300">
+        <div className="flex-[1_1_12rem] min-w-0 break-words text-sm">{title}</div>
         {fileSize}
         {compactLoginNeeded ? (
           <Button
@@ -92,6 +92,7 @@ const StandaloneDataDownloadButton = ({
             onClick={onLogin}
             variant="outline"
             size="compact-sm"
+            className="shrink-0 ml-auto"
           >
             Login to Download File
           </Button>
@@ -115,8 +116,9 @@ const StandaloneDataDownloadButton = ({
   }
 
   return (
-    <div className="flex items-center gap-3 mt-3 pb-3 border-b border-gray-300">
-      <div className="flex-1">{title}</div>
+    <div className="flex flex-wrap items-center gap-3 mt-3 pb-3 border-b border-gray-300">
+      {/* the button keeps its width and moves below a title with less than 12rem beside it */}
+      <div className="flex-[1_1_12rem] min-w-0 break-words">{title}</div>
       {fileSize}
       {loginNeeded ? (
         <Button
@@ -124,6 +126,7 @@ const StandaloneDataDownloadButton = ({
           onClick={onLogin}
           variant="outline"
           size="md"
+          className="shrink-0 ml-auto"
         >
           Login to Download File
         </Button>
@@ -135,6 +138,7 @@ const StandaloneDataDownloadButton = ({
           loading={isFetching}
           variant="outline"
           size="md"
+          className="shrink-0 ml-auto"
           rightSection={
             <Icon icon="gen3:download" width="1.25rem" height="1.25rem" />
           }
