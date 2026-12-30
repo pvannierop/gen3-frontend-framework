@@ -2,6 +2,7 @@ import React from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { Badge } from '@mantine/core';
 
+import { LoginButtonVisibility } from '../../../components/Login/types';
 import TopBar from './TopBar';
 
 const meta = {
@@ -54,5 +55,16 @@ export const Default: Story = {
     itemClassnames: {
       button: 'hover:border-base-max',
     },
+  },
+};
+
+/** Logged out there is nothing after the last link, so no divider either */
+export const LogoutOnly: Story = {
+  args: {
+    items: [
+      { href: '/', name: 'Training' },
+      { href: '/', name: 'Support' },
+    ],
+    loginButtonVisibility: LoginButtonVisibility.LogoutOnly,
   },
 };

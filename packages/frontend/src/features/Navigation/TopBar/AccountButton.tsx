@@ -1,15 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { mergeDefaultTailwindClassnames } from '../../../utils/mergeDefaultTailwindClassnames';
 import { IconSize } from '../../DataLibrary/types';
 import { useRouter } from 'next/router';
 import {
   type CoreState,
-  isAuthenticated,
-  selectUserAuthStatus,
   selectUserDetails,
   useCoreSelector,
 } from '@gen3/core';
 import { IconButton, TopIconButtonProps } from './IconButton';
+import { useSettledAuthentication } from './useSettledAuthentication';
 
 type TopBarAccountButtonProps = Omit<TopIconButtonProps, 'name'>;
 
@@ -43,21 +42,7 @@ export const AccountButton = ({
     selectUserDetails(state),
   );
 
-  const userStatus = useCoreSelector((state: CoreState) =>
-    selectUserAuthStatus(state),
-  );
-  
-  const [authenticated, setAuthenticated] = useState(false);
-
-  useEffect(() => {
-    if (userStatus === 'pending') {
-      return
-    }
-    const tempIsAuth = isAuthenticated(userStatus);
-    if (tempIsAuth != authenticated) {
-      setAuthenticated(tempIsAuth);
-    }
-  }, [userStatus]);
+  const authenticated = useSettledAuthentication();
 
   if (!authenticated) return null;
 

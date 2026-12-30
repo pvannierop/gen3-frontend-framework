@@ -1,17 +1,12 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext } from 'react';
 import type { NameAndIcon } from '../types';
 import type { NextRouter } from 'next/router';
 import { useRouter } from 'next/router';
 import { usePathname } from 'next/navigation';
 import { SessionContext } from '../../../lib/session/session';
-import {
-  type CoreState,
-  isAuthenticated,
-  selectUserAuthStatus,
-  useCoreSelector,
-} from '@gen3/core';
 import { LoginButtonVisibility } from '../../../components/Login/types';
 import { IconButton } from './IconButton';
+import { useSettledAuthentication } from './useSettledAuthentication';
 
 const handleSelected = async (
   isAuthenticated: boolean,
@@ -60,21 +55,7 @@ export const LoginButton = ({
     endSession: undefined,
   };
 
-  const userStatus = useCoreSelector((state: CoreState) =>
-    selectUserAuthStatus(state),
-  );
-
-  const [authenticated, setAuthenticated] = useState(false);
-
-  useEffect(() => {
-    if (userStatus === 'pending') {
-      return;
-    }
-    const tempIsAuth = isAuthenticated(userStatus);
-    if (tempIsAuth != authenticated) {
-      setAuthenticated(tempIsAuth);
-    }
-  }, [userStatus]);
+  const authenticated = useSettledAuthentication();
 
   if (visibility === LoginButtonVisibility.LogoutOnly && !authenticated)
     return null;
