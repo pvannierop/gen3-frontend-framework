@@ -17,6 +17,7 @@ const discoveryIndexConfig = {
     enableDownloadStudyMetadata: true,
     studyMetadataFieldName: 'study_metadata',
     enableDownloadVariableMetadata: true,
+    maxDownloadAllSize: 250000000,
   },
 } as unknown as DiscoveryIndexConfig;
 
@@ -99,5 +100,16 @@ export const LoggedIn: Story = {
 
 export const LoggedInWithoutFiles: Story = {
   args: { data: { ...study, __manifest: [] } },
+  parameters: { msw: { handlers: loggedInHandlers } },
+};
+
+/** The files are larger together than `maxDownloadAllSize` */
+export const LoggedInFilesTooLarge: Story = {
+  args: {
+    data: {
+      ...study,
+      __manifest: [{ ...study.__manifest[0], file_size: 300000000 }],
+    },
+  },
   parameters: { msw: { handlers: loggedInHandlers } },
 };

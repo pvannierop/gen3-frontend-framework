@@ -71,6 +71,10 @@ Configurable features to enhance the user interface and functionality:
 - **tagsColumn**: Controls the display of tags directly within the table.
 - **tagsInDescription**: Whether to include tags in descriptions.
 - **exportToWorkspace**: Configuration related to exporting data to a workspace.
+  - **maxDownloadAllSize** (optional): maximum total size, in bytes, of the files that _Download All Files_ of a
+    `dataDownloadList` offers as one zip, e.g. `250000000`. For a larger list a text with this limit replaces the
+    button. The sizes come from each file's `file_size`; a list with a file without a size keeps the button. Default:
+    no maximum.
 
 ##### Page Title and Search
 

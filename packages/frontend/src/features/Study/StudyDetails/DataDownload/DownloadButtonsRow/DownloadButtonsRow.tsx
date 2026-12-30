@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Button } from '@mantine/core';
+import { Button, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useDiscoveryContext } from '../../../../Discovery/DiscoveryProvider';
 import {
@@ -9,6 +9,8 @@ import {
 import { downloadJsonFile } from '../Utils/downloadJsonFile';
 import { generateDownloadFilename } from '../Utils/generateDownloadFilename';
 import { toString } from 'lodash';
+import { filesize } from 'filesize';
+import { JSONPath } from 'jsonpath-plus';
 import {
   type CoreState,
   type ExportDatasetFields,
@@ -20,15 +22,30 @@ import GetMissingRequiredIdentityProviders from '../Utils/GetMissingRequiredIden
 import downloadManifestClick from '../Utils/downloadManifest';
 import ConditionalPopover from './ConditionalPopover';
 import isManifestDataMissing from '../Utils/isManifestDataMissing';
+import { totalFileSize } from '../Utils/totalFileSize';
 import handleRedirectFromDiscoveryDetailsToLoginClick from '../Utils/handleRedirectFromDiscoveryDetailsToLoginClick';
 import { AccessLevel } from '../../../../../utils';
 import DownloadAllAsZipButton from '../../../../Discovery/ActionBar/DownloadAsZipButton';
 import type { ZipExportActionButton } from '../../../../Discovery/types';
 
+// bytes; the limit of the zip job, only named in the tooltip
+const DEFAULT_ZIP_LIMIT = 250_000_000;
+
 export interface DownloadButtonsRowProps {
   readonly data: JSONObject;
+  /**
+   * JSONPath of the field holding the files of the list this row belongs to: Download All Files
+   * zips these and Download Manifest lists them. Defaults to exportToWorkspace.manifestFieldName.
+   */
+  readonly dataObjectField?: string;
+  /** Show the Download All Files button (or its Login to variant); default true. */
+  readonly enableDownloadAllFiles?: boolean;
 }
-const DownloadButtonsRow = ({ data }: DownloadButtonsRowProps) => {
+const DownloadButtonsRow = ({
+  data,
+  dataObjectField,
+  enableDownloadAllFiles = true,
+}: DownloadButtonsRowProps) => {
   const { discoveryConfig } = useDiscoveryContext();
   const uidField = discoveryConfig.minimalFieldMapping.uid;
   const studyUID = uidField ? toString(data[uidField] ?? '') : '';
@@ -117,29 +134,66 @@ const DownloadButtonsRow = ({ data }: DownloadButtonsRowProps) => {
       studyMetadata,
     );
   };
-  /* Download All Files Logic: submits the study's manifest as a sower zip job */
+  /* The list's files (by default the study's manifest): Download All Files zips them, Download Manifest lists them */
+  const allFilesField = dataObjectField || manifestFieldName;
+  // both read the files by key: put the files at the list's JSONPath under that key
+  const listResource = useMemo(() => {
+    if (!dataObjectField) return data;
+    const [files] = JSONPath({ json: data, path: dataObjectField });
+    return { ...data, [dataObjectField]: files ?? null } as JSONObject;
+  }, [data, dataObjectField]);
   const zipExportDataFields: ExportDatasetFields | undefined =
-    manifestFieldName && uidField
+    allFilesField && uidField
       ? {
-          dataObjectField: manifestFieldName,
+          dataObjectField: allFilesField,
           datasetIdField: uidField,
           dataObjectIdField: 'object_id',
         }
       : undefined;
   const downloadAllFilesManifestMissing = zipExportDataFields
-    ? isManifestDataMissing(data, zipExportDataFields.dataObjectField)
+    ? isManifestDataMissing(listResource, zipExportDataFields.dataObjectField)
     : true;
+  // above maxDownloadAllSize a text replaces the button; a file without a size keeps the button
+  const maxDownloadAllSize =
+    discoveryConfig.exportToWorkspace?.maxDownloadAllSize;
+  const listSize = useMemo(
+    () =>
+      allFilesField ? totalFileSize(listResource[allFilesField]) : undefined,
+    [listResource, allFilesField],
+  );
+  const isTooLargeToDownloadAll =
+    maxDownloadAllSize !== undefined &&
+    listSize !== undefined &&
+    listSize > maxDownloadAllSize;
   const downloadAllFilesButtonConfig: ZipExportActionButton = {
     type: 'zip',
     label: 'Download All Files',
+    tooltip: `Download all files in this section as one zip file (up to ${filesize(maxDownloadAllSize ?? DEFAULT_ZIP_LIMIT)})`,
     disabled: downloadAllFilesManifestMissing || !userHasAccessToDownload,
   };
-  const zipSelectedResources = useMemo(() => [data], [data]);
+  const zipSelectedResources = useMemo(() => [listResource], [listResource]);
   // placeholder, only read by the manifest and login buttons below
   const [downloadStatus] = useState({ inProgress: false });
 
+  // Download All Files: its Login to variant when logged out, the zip button when it can export
+  const showDownloadAllFilesButton =
+    enableDownloadAllFiles &&
+    (!isUserLoggedIn || isHEALLoginNeeded || Boolean(zipExportDataFields));
+  // leave out the row, with its margins, when none of its buttons are shown
+  if (
+    !showDownloadVariableMetadataButton &&
+    !showDownloadStudyLevelMetadataButton &&
+    !showDownloadManifestButton &&
+    !showDownloadAllFilesButton
+  ) {
+    return null;
+  }
+
   return (
-    <div className="flex flex-wrap gap-3 mt-3 mb-5">
+    <div
+      className="flex flex-wrap gap-3 mt-3 mb-5"
+      data-testid="download-buttons-row"
+    >
       {showDownloadVariableMetadataButton && (
         <Button
           onClick={onDownloadVariableLevelMetadata}
@@ -184,7 +238,10 @@ const DownloadButtonsRow = ({ data }: DownloadButtonsRowProps) => {
                   variant="outline"
                   size="sm"
                   disabled={
-                    isManifestDataMissing(data, String(manifestFieldName)) ||
+                    isManifestDataMissing(
+                      listResource,
+                      String(allFilesField),
+                    ) ||
                     noData ||
                     downloadStatus.inProgress ||
                     !userHasAccessToDownload
@@ -192,8 +249,9 @@ const DownloadButtonsRow = ({ data }: DownloadButtonsRowProps) => {
                   onClick={() => {
                     downloadManifestClick(
                       discoveryConfig,
-                      data,
+                      listResource,
                       missingRequiredIdentityProviders,
+                      allFilesField,
                     );
                   }}
                 >
@@ -229,7 +287,13 @@ const DownloadButtonsRow = ({ data }: DownloadButtonsRowProps) => {
           )}
         </>
       )}
-      {isUserLoggedIn && !isHEALLoginNeeded ? (
+      {!showDownloadAllFilesButton ? null : isTooLargeToDownloadAll ? (
+        <Text size="sm" data-testid="download-all-files-too-large">
+          Download All Files is available up to {filesize(maxDownloadAllSize)}.
+          The files in this section are larger together: download them one by
+          one.
+        </Text>
+      ) : isUserLoggedIn && !isHEALLoginNeeded ? (
         zipExportDataFields && (
           <ConditionalPopover
             noData={downloadAllFilesManifestMissing}
