@@ -23,6 +23,8 @@ The configuration for the Discovery Page is divided into several sections:
 
 #### a. Table Configuration (`tableConfig`)
 
+- **growWithPage**: `true` shows all the rows of the table page at full height, so that the browser page scrolls. By default
+  the rows scroll in their own box, under a fixed header.
 - **selectableRows**: Boolean to enable selection of rows in tables.
 - **showFilterSummary**: `true` shows a line above the table when the search or filters hide studies, e.g. "Showing 3 of
   23 data sets · Filter: Latest", with a "Show all" button. Default `false`.
