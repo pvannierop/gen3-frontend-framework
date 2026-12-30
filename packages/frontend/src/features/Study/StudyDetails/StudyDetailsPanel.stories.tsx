@@ -101,3 +101,14 @@ export const LoggedIn: Story = {
     },
   },
 };
+
+/** `labelTransform: 'none'` keeps the case of the field labels */
+export const LabelsInNormalCase: Story = {
+  args: {
+    data: testData as unknown as JSONObject,
+    studyConfig: {
+      ...(testStudyConfig as unknown as StudyDetailView),
+      labelTransform: 'none',
+    },
+  },
+};

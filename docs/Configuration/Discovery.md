@@ -191,6 +191,8 @@ engine to determine authorization, so a user authorized to access a parent resou
 
 - **headerField**: Field used for the header in the detail view.
 - **tabs**: Array of tab configurations, each containing groupings of fields and information.
+- **labelTransform** (optional): case of the field labels, `"uppercase"` (default) or `"none"` for labels as they are
+  written in the configuration.
 - A group with **collapsible**: `true` folds and unfolds its fields when its header is clicked; with
   **defaultCollapsed**: `true` it starts folded.
 

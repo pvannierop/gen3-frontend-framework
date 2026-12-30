@@ -90,11 +90,15 @@ export interface StudyDetailTab {
   groups: StudyTabGroup[];
 }
 
+// text-transform of the field labels
+export type StudyLabelTransform = 'uppercase' | 'none';
+
 export interface StudyDetailView {
   showSubmitButton?: boolean;
   headerField?: string;
   subHeaderField?: string;
   tabs: StudyDetailTab[];
+  labelTransform?: StudyLabelTransform; // default 'uppercase'
   routeToStudyURL?: boolean;
 }
 
