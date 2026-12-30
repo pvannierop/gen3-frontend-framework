@@ -41,12 +41,12 @@ jest.mock('../../../../Discovery/ActionBar/DownloadAsZipButton', () => ({
   }: {
     selectedResources: Array<Record<string, unknown>>;
     exportDataFields: { dataObjectField: string };
-    buttonConfig: { disabled?: boolean };
+    buttonConfig: { disabled?: boolean; tooltip?: string };
   }) => {
     const files = selectedResources[0][exportDataFields.dataObjectField] as
       Array<{ title: string }> | undefined;
     return (
-      <div data-testid="zip">
+      <div data-testid="zip" title={buttonConfig.tooltip}>
         {`${exportDataFields.dataObjectField}: ${(files ?? []).map((f) => f.title).join(', ')}${buttonConfig.disabled ? ' (disabled)' : ''}`}
       </div>
     );
@@ -115,6 +115,99 @@ describe('DownloadButtonsRow, Download All Files', () => {
     expect(
       queryByTestId('login-to-download-all-files'),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('DownloadButtonsRow, maxDownloadAllSize', () => {
+  const MAX = 250_000_000;
+  const TOO_LARGE = 'download-all-files-too-large';
+  const renderSizes = (...sizes: unknown[]) =>
+    render(
+      <DownloadButtonsRow
+        data={
+          {
+            guid: 'study-1',
+            files: sizes.map((file_size, i) => ({
+              object_id: `dg.1/${i}`,
+              title: `${i}.txt`,
+              file_size,
+            })),
+          } as JSONObject
+        }
+        dataObjectField="files"
+      />,
+    );
+  beforeEach(() => {
+    mockExportToWorkspace = { maxDownloadAllSize: MAX };
+  });
+
+  it.each([
+    ['below', [MAX - 2, 1]],
+    ['at', [MAX - 1, 1]],
+    ['at, as text', [String(MAX - 1), '1']],
+  ])('keeps the button for a list %s the maximum', (_name, sizes) => {
+    const { getByTestId, queryByTestId } = renderSizes(...sizes);
+    expect(getByTestId('zip')).toBeInTheDocument();
+    expect(queryByTestId(TOO_LARGE)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['numbers', [MAX, 1]],
+    ['text', [String(MAX), '1']],
+  ])('a text replaces the button above the maximum (%s)', (_name, sizes) => {
+    const { getByTestId, queryByTestId } = renderSizes(...sizes);
+    expect(queryByTestId('zip')).not.toBeInTheDocument();
+    expect(getByTestId(TOO_LARGE)).toHaveTextContent(
+      'Download All Files is available up to 250 MB. The files in this section are larger together: download them one by one.',
+    );
+  });
+
+  it('the text also replaces the login button', () => {
+    mockLoggedIn = false;
+    const { getByTestId, queryByTestId } = renderSizes(MAX, 1);
+    expect(
+      queryByTestId('login-to-download-all-files'),
+    ).not.toBeInTheDocument();
+    expect(getByTestId(TOO_LARGE)).toBeInTheDocument();
+  });
+
+  it.each([[undefined], [null], [''], ['unknown'], [-1]])(
+    'keeps the button when a file has size %p',
+    (size) => {
+      const { getByTestId, queryByTestId } = renderSizes(MAX, 1, size);
+      expect(getByTestId('zip')).toBeInTheDocument();
+      expect(queryByTestId(TOO_LARGE)).not.toBeInTheDocument();
+    },
+  );
+
+  it('keeps the button without the setting', () => {
+    mockExportToWorkspace = {};
+    const { getByTestId, queryByTestId } = renderSizes(MAX, MAX);
+    expect(getByTestId('zip')).toBeInTheDocument();
+    expect(queryByTestId(TOO_LARGE)).not.toBeInTheDocument();
+  });
+
+  it('enableDownloadAllFiles: false hides the text too', () => {
+    const { queryByTestId } = render(
+      <DownloadButtonsRow
+        data={{ guid: 'study-1', files: [{ file_size: MAX + 1 }] }}
+        dataObjectField="files"
+        enableDownloadAllFiles={false}
+      />,
+    );
+    expect(queryByTestId(TOO_LARGE)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [100_000_000, '100 MB'],
+    [undefined, '250 MB'],
+  ])('the tooltip names the limit (%p)', (maxDownloadAllSize, limit) => {
+    mockExportToWorkspace = { maxDownloadAllSize };
+    const { getByTestId } = renderSizes(1);
+    expect(getByTestId('zip')).toHaveAttribute(
+      'title',
+      `Download all files in this section as one zip file (up to ${limit})`,
+    );
   });
 });
 

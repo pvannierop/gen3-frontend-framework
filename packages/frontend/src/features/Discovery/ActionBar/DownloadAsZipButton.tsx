@@ -51,7 +51,7 @@ const DownloadAllAsZipButton = ({
       tooltipText={
         disabledReason ??
         buttonConfig.tooltip ??
-        'Directly download data (up to 250Mb) from selected studies'
+        'Directly download data (up to 250 MB) from selected studies'
       }
       disabled={disabled || buttonConfig.disabled}
       size={size}

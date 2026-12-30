@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Button } from '@mantine/core';
+import { Button, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useDiscoveryContext } from '../../../../Discovery/DiscoveryProvider';
 import {
@@ -9,6 +9,7 @@ import {
 import { downloadJsonFile } from '../Utils/downloadJsonFile';
 import { generateDownloadFilename } from '../Utils/generateDownloadFilename';
 import { toString } from 'lodash';
+import { filesize } from 'filesize';
 import { JSONPath } from 'jsonpath-plus';
 import {
   type CoreState,
@@ -21,10 +22,14 @@ import GetMissingRequiredIdentityProviders from '../Utils/GetMissingRequiredIden
 import downloadManifestClick from '../Utils/downloadManifest';
 import ConditionalPopover from './ConditionalPopover';
 import isManifestDataMissing from '../Utils/isManifestDataMissing';
+import { totalFileSize } from '../Utils/totalFileSize';
 import handleRedirectFromDiscoveryDetailsToLoginClick from '../Utils/handleRedirectFromDiscoveryDetailsToLoginClick';
 import { AccessLevel } from '../../../../../utils';
 import DownloadAllAsZipButton from '../../../../Discovery/ActionBar/DownloadAsZipButton';
 import type { ZipExportActionButton } from '../../../../Discovery/types';
+
+// bytes; the limit of the zip job, only named in the tooltip
+const DEFAULT_ZIP_LIMIT = 250_000_000;
 
 export interface DownloadButtonsRowProps {
   readonly data: JSONObject;
@@ -148,9 +153,22 @@ const DownloadButtonsRow = ({
   const downloadAllFilesManifestMissing = zipExportDataFields
     ? isManifestDataMissing(listResource, zipExportDataFields.dataObjectField)
     : true;
+  // above maxDownloadAllSize a text replaces the button; a file without a size keeps the button
+  const maxDownloadAllSize =
+    discoveryConfig.exportToWorkspace?.maxDownloadAllSize;
+  const listSize = useMemo(
+    () =>
+      allFilesField ? totalFileSize(listResource[allFilesField]) : undefined,
+    [listResource, allFilesField],
+  );
+  const isTooLargeToDownloadAll =
+    maxDownloadAllSize !== undefined &&
+    listSize !== undefined &&
+    listSize > maxDownloadAllSize;
   const downloadAllFilesButtonConfig: ZipExportActionButton = {
     type: 'zip',
     label: 'Download All Files',
+    tooltip: `Download all files in this section as one zip file (up to ${filesize(maxDownloadAllSize ?? DEFAULT_ZIP_LIMIT)})`,
     disabled: downloadAllFilesManifestMissing || !userHasAccessToDownload,
   };
   const zipSelectedResources = useMemo(() => [listResource], [listResource]);
@@ -269,8 +287,13 @@ const DownloadButtonsRow = ({
           )}
         </>
       )}
-      {!showDownloadAllFilesButton ? null : isUserLoggedIn &&
-        !isHEALLoginNeeded ? (
+      {!showDownloadAllFilesButton ? null : isTooLargeToDownloadAll ? (
+        <Text size="sm" data-testid="download-all-files-too-large">
+          Download All Files is available up to {filesize(maxDownloadAllSize)}.
+          The files in this section are larger together: download them one by
+          one.
+        </Text>
+      ) : isUserLoggedIn && !isHEALLoginNeeded ? (
         zipExportDataFields && (
           <ConditionalPopover
             noData={downloadAllFilesManifestMissing}
