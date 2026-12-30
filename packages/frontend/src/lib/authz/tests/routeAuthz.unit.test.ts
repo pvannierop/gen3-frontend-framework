@@ -100,7 +100,45 @@ describe('checkRuleAccess', () => {
   });
 });
 
+describe('notFound routes', () => {
+  const { routes } = parseAuthzConfig({
+    routes: {
+      '/': { loginRequired: false },
+      '/Discovery': { loginRequired: true },
+      '/Discovery/hidden': { notFound: true, loginRequired: false },
+      '/Admin': { notFound: true, authz: ['/admin'], redirect403: '/Ask' },
+      '/Shown': { notFound: false, loginRequired: false },
+      '*': { notFound: true },
+    },
+  });
+  const accessOf = (path: string, isLoggedIn: boolean) =>
+    checkRuleAccess(resolveRoute(routes, path), {
+      isLoggedIn,
+      mapping: { '/admin': [{ service: '*', method: '*' }] },
+    });
+
+  it.each(['/Profile', '/Explorer/abc', '/Admin', '/Discovery/hidden'])(
+    '%s is not found, logged in or not',
+    (path) => {
+      expect(accessOf(path, false)).toBe('notFound');
+      expect(accessOf(path, true)).toBe('notFound');
+    },
+  );
+
+  it('the listed pages keep their own rule', () => {
+    expect(accessOf('/', false)).toBe('allowed');
+    expect(accessOf('/Shown', false)).toBe('allowed');
+    expect(accessOf('/Discovery', false)).toBe('loginRequired');
+    expect(accessOf('/Discovery/study-1', true)).toBe('allowed');
+  });
+});
+
 describe('parseAuthzConfig', () => {
+  it('rejects a notFound that is not a boolean', () => {
+    expect(() =>
+      parseAuthzConfig({ routes: { '/X': { notFound: 'true' } } }),
+    ).toThrow(/notFound must be/);
+  });
   it('rejects malformed entries', () => {
     expect(() =>
       parseAuthzConfig({ routes: { '/X': { authz: ['workspace'] } } }),

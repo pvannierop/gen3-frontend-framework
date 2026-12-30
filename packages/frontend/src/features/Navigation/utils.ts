@@ -25,6 +25,13 @@ export const checkRouteAccess = (
     return LinkAuthStatus.Authorized;
   }
 
+  // nobody can open the page; a link to another site is not one of its routes
+  if (rule.notFound) {
+    return pathname.startsWith('/')
+      ? LinkAuthStatus.Unauthorized
+      : LinkAuthStatus.Authorized;
+  }
+
   const loginRequired = rule.loginRequired ?? true;
 
   // If no authzResources, then login-only is enough

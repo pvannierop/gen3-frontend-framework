@@ -17,6 +17,8 @@ export type RouteRule = {
   /** How multiple authz entries combine. Defaults to 'any' (existing behaviour). */
   authzMatch?: 'all' | 'any';
   redirect403?: string;
+  /** The route gives the 404 page to everyone; the other settings are not used. */
+  notFound?: boolean;
 };
 
 export type RouteConfig = Record<string, RouteRule>;

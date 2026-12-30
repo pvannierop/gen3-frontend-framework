@@ -7,7 +7,8 @@ import type {
   RouteRule,
 } from './type';
 
-export type RouteAccess = 'allowed' | 'loginRequired' | 'forbidden';
+export type RouteAccess =
+  'allowed' | 'loginRequired' | 'forbidden' | 'notFound';
 
 const WILDCARD_ROUTE_KEY = '*';
 // Matches only the home page, never as a prefix
@@ -64,6 +65,7 @@ export const checkRuleAccess = (
   }: { isLoggedIn: boolean; mapping: AuthzMapping | undefined },
 ): RouteAccess => {
   if (!rule) return 'allowed'; // not configured: public
+  if (rule.notFound) return 'notFound'; // logged in or not
   const entries = rule.authz ?? [];
   const loginRequired = rule.loginRequired ?? true;
   if (!loginRequired && entries.length === 0) return 'allowed';
@@ -97,6 +99,8 @@ export const parseAuthzConfig = (raw: unknown): AuthorizedRoutesConfig => {
     ) {
       fail(`route "${path}": authzMatch must be "all" or "any"`);
     }
+    if (cfg.notFound !== undefined && typeof cfg.notFound !== 'boolean')
+      fail(`route "${path}": notFound must be true or false`);
     if (cfg.authz !== undefined && !Array.isArray(cfg.authz))
       fail(`route "${path}": authz must be an array`);
     for (const e of (cfg.authz as unknown[] | undefined) ?? []) {

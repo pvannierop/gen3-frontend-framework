@@ -10,7 +10,7 @@
   },
   "scripts": {
     "lint": "oxlint src",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "jest unit",
     "clean": "rm -rf ./dist",
     "build": "rollup --config rollup.config.js",
     "build:clean": "npm run clean && npm run build"

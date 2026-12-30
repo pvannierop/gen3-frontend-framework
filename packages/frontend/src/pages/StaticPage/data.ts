@@ -19,7 +19,8 @@ import type { StaticConfigPageProps } from './types';
 /**
  * Decides whether the current request may see a page, given its authz.json rule.
  * Supplied by the app because it owns session/JWT verification and Arborist access
- * (see the app's proxy). Same semantics as the proxy: 'allowed' | 'loginRequired' | 'forbidden'.
+ * (see the app's proxy). Same semantics as the proxy: 'allowed' | 'loginRequired' | 'forbidden' |
+ * 'notFound' (the last one is handled before the checker is called).
  */
 export type StaticPageAccessChecker = (
   rule: RouteRule,
@@ -74,6 +75,8 @@ export const StaticConfigPageGetServerSideProps =
       console.error(`staticPages: cannot load authz.json for ${pathname}`, err);
       return { notFound: true };
     }
+
+    if (rule?.notFound) return { notFound: true };
 
     if (needsAccessCheck(rule)) {
       if (!options.checkAccess) {
