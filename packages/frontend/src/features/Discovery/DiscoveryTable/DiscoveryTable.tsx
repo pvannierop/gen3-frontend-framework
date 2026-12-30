@@ -297,7 +297,12 @@ const DiscoveryTable = ({
           onSortingChange: setSorting,
         }
       : {}),
-    enableRowSelection: checkIfRowIsSelectable,
+    // a function always gives the table its checkbox column, also when it selects no row
+    enableRowSelection:
+      configuration.tableConfig.selectableRows ||
+      configuration.tableConfig.selectableRowConfiguration
+        ? checkIfRowIsSelectable
+        : false,
     rowCount: hits,
     icons: TableIcons,
     enableTopToolbar: false,
