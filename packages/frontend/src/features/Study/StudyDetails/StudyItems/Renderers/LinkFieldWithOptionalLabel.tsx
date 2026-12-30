@@ -16,10 +16,10 @@ const LinkFieldWithOptionalLabel = (
 ): ReactElement => {
   const href = toSafeUrl(linkValue);
   // unsupported schemes (e.g. javascript:) are shown as plain text, not a link
-  if (!href) return <Text>{linkText ?? linkValue}</Text>;
+  if (!href) return <Text size="sm">{linkText ?? linkValue}</Text>;
   return (
     <Link href={href} target="_blank" rel="noreferrer">
-      <Text c="utility.0" className="underline">
+      <Text c="utility.0" className="underline" size="sm">
         {linkText ?? linkValue}
       </Text>
     </Link>
