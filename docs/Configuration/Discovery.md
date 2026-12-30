@@ -100,6 +100,23 @@ Configurable features to enhance the user interface and functionality:
     }
     ```
 
+##### Item Loader
+
+- **itemLoader**: Name of the loader that gets one study by its id, for the details panel. Without it, the details come
+  from the list of studies. The built-in loaders are `MDSAllLocal` (metadata service), `AggMDSAllLocal` (aggregate
+  metadata service) and `MDSAndAggMDS` (both, merged).
+
+A link to one study is `/Discovery/<study id>`. With an `itemLoader`, the link opens the study whatever the filters and
+search of the page. On a page with [multiple tabs](#multiple-tabs), set it on every tab: the link opens the tab whose
+`guidType` is the `_guid_type` of the study's record. With `authorization` enabled, a link to a study whose access level is not in
+`supportedValues` gives a message instead.
+
+```json
+"features": {
+  "itemLoader": "MDSAllLocal"
+}
+```
+
 ##### Authorization
 
 - **authorization**: Configurations related to data access and permissions.
