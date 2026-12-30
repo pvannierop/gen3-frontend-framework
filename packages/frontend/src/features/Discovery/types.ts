@@ -191,6 +191,7 @@ export interface SelectableRowConfiguration {
 }
 
 interface DiscoveryTableConfig {
+  growWithPage?: boolean; // no scroll box around the rows: the page scrolls, default false
   selectableRows?: boolean; // set to true to enable all selectable rows
   selectableRowConfiguration?: SelectableRowConfiguration; // set to a specific condition to enable specific rows
   expandableRows?: boolean;

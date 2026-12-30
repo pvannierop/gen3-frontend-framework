@@ -23,6 +23,8 @@ The configuration for the Discovery Page is divided into several sections:
 
 #### a. Table Configuration (`tableConfig`)
 
+- **growWithPage**: `true` shows all the rows of the table page at full height, so that the browser page scrolls. By default
+  the rows scroll in their own box, under a fixed header.
 - **selectableRows**: Boolean to enable selection of rows in tables.
 - **expandableRows**: Boolean to allow rows to be expandable for more details.
 

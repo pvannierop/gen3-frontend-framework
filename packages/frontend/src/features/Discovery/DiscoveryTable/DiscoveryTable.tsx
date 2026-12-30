@@ -303,7 +303,8 @@ const DiscoveryTable = ({
     enableTopToolbar: false,
     enableColumnFilters: false,
     enableColumnActions: false,
-    enableStickyHeader: true,
+    // the sticky header is what limits the height of the table and makes it scroll
+    enableStickyHeader: !configuration.tableConfig.growWithPage,
     enableStickyFooter: true,
     getRowId: (originalRow) =>
       configuration.minimalFieldMapping.uid &&
