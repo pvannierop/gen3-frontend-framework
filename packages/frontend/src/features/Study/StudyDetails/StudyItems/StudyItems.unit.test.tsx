@@ -20,10 +20,12 @@ jest.mock('../DataDownload/DownloadButtonsRow/DownloadButtonsRow', () => ({
   __esModule: true,
   default: ({
     enableDownloadAllFiles,
+    zipFilenameSection,
   }: {
     enableDownloadAllFiles?: boolean;
+    zipFilenameSection?: string;
   }) => (
-    <div data-testid="download-all-files">
+    <div data-testid="download-all-files" title={zipFilenameSection}>
       {String(enableDownloadAllFiles ?? true)}
     </div>
   ),
@@ -103,6 +105,24 @@ describe('dataDownloadList fields', () => {
     expect(
       getAllByTestId('download-all-files').map((e) => e.textContent),
     ).toEqual(['true', 'false']);
+  });
+
+  it('params.zipFilenameSection is passed on for the name of the zip', () => {
+    const { getByTestId } = render(
+      <>
+        {createFieldRendererElement(
+          {
+            ...downloadList('latest_files'),
+            params: { zipFilenameSection: 'clinical-data' },
+          },
+          resource,
+        )}
+      </>,
+    );
+    expect(getByTestId('download-all-files')).toHaveAttribute(
+      'title',
+      'clinical-data',
+    );
   });
 
   it('a list whose field is missing is left out', () => {

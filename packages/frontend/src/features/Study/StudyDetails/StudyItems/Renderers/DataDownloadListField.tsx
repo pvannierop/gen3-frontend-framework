@@ -11,6 +11,7 @@ import DataDownloadList from '../../DataDownload/DataDownloadList';
  * @param {Record<string, any>} params - params.dataObjectField: JSONPath of the field holding the files
  * (the field's `field`); defaults to features.exportFromDiscovery.exportDataFields.dataObjectField.
  * params.enableDownloadAllFiles: false hides the list's Download All Files button.
+ * params.zipFilenameSection: section added to the name of its zip.
  * @returns {ReactElement } A React element showing items the user can download
  */
 const DataDownloadListField: FieldRendererFunction = (
@@ -23,6 +24,7 @@ const DataDownloadListField: FieldRendererFunction = (
       data={resource as JSONObject}
       dataObjectField={params?.dataObjectField}
       enableDownloadAllFiles={params?.enableDownloadAllFiles !== false}
+      zipFilenameSection={params?.zipFilenameSection}
     />
   );
 };
