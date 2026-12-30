@@ -33,10 +33,11 @@ import {
 } from './tagSearchDefaults';
 import { IoIosArrowDown, IoIosArrowUp, IoIosRefresh } from 'react-icons/io';
 import DiscoveryProvider from './DiscoveryProvider';
+import FilterSummary from './FilterSummary';
 import { useStudyIdFromWindow } from './utils/useStudyIdFromWindow';
 import type { DiscoveryIndexConfig } from './types';
 import type { AccessLevel } from '../../utils';
-import { processSupportedAccessLevels } from './utils';
+import { getActiveFilters, processSupportedAccessLevels } from './utils';
 
 export interface DiscoveryIndexPanelProps {
   configuration: DiscoveryIndexConfig;
@@ -104,6 +105,8 @@ const DiscoveryIndexPanel = ({
       filters: {},
     });
 
+  const [advancedSearchKey, setAdvancedSearchKey] = useState(0);
+
   const searchParam = useDeepCompareMemo(() => {
     return {
       keyword: {
@@ -125,6 +128,7 @@ const DiscoveryIndexPanel = ({
   const {
     data,
     hits,
+    total,
     dataRequestStatus,
     advancedSearchFilterValues,
     suggestions,
@@ -199,6 +203,15 @@ const DiscoveryIndexPanel = ({
   const resetSearch = () => {
     setSearchBarTerms([]);
     setSelectedTags(getDefaultSelectedTags(configuration.features.search));
+  };
+
+  const showAll = () => {
+    setSearchBarTerms([]);
+    setSelectedTags({});
+    setSelectedAccessLevels([...enabledAccessLevels]);
+    setAdvancedSearchTerms({ operation: SearchCombination.and, filters: {} });
+    // the advanced search panel holds its own selections: mount a new one
+    setAdvancedSearchKey((key) => key + 1);
   };
 
   return (
@@ -362,9 +375,24 @@ const DiscoveryIndexPanel = ({
                 />
               ) : null}
             </div>
+            {configuration.tableConfig.showFilterSummary &&
+              dataRequestStatus.isSuccess && (
+                <FilterSummary
+                  hits={hits}
+                  total={total}
+                  filters={getActiveFilters(
+                    selectedTags,
+                    advancedSearchTerms,
+                    selectedAccessLevels.length < enabledAccessLevels.size,
+                  )}
+                  searchTerm={debouncedSearchBarTerms.join(' ').trim()}
+                  onShowAll={showAll}
+                />
+              )}
             <div className="flex justify-start">
               {configuration.features.advSearchFilters?.enabled ? (
                 <AdvancedSearchPanel
+                  key={advancedSearchKey}
                   advSearchFilters={advancedSearchFilterValues}
                   opened={showAdvancedSearch}
                   setAdvancedSearchFilters={setAdvancedSearchTerms}
