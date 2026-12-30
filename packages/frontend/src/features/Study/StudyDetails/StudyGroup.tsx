@@ -5,7 +5,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { MdExpandMore as ExpandIcon } from 'react-icons/md';
 import { JSONObject } from '@gen3/core';
 import { createFieldRendererElement } from './StudyItems/StudyItems';
-import { JSONPath } from 'jsonpath-plus';
+import { groupHasContent } from './groupHasContent';
 
 interface StudyTabGroupProps extends StudyTabGroup {
   readonly data: JSONObject;
@@ -22,27 +22,12 @@ const StudyGroup = ({
     !(collapsible && defaultCollapsed),
   );
   const panelId = useId();
-  const groupHasContent = useMemo(
-    () =>
-      fields.some((field) => {
-        // TDDO: handle ifFieldIsNotAvailable
-        if (!field.field) {
-          return false;
-        }
-        const resourceFieldValue = JSONPath({
-          json: data,
-          path: field.field,
-        });
-        return (
-          resourceFieldValue &&
-          resourceFieldValue.length > 0 &&
-          resourceFieldValue[0].length !== 0
-        );
-      }),
+  const hasContent = useMemo(
+    () => groupHasContent(data, { fields }),
     [fields, data],
   );
 
-  if (!groupHasContent) {
+  if (!hasContent) {
     return null;
   }
 

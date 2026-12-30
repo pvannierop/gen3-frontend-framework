@@ -95,6 +95,7 @@ export interface StudyDetailView {
   headerField?: string;
   subHeaderField?: string;
   tabs: StudyDetailTab[];
+  emptyTabText?: string; // shown on a tab without content; default: nothing
   routeToStudyURL?: boolean;
 }
 
