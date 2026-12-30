@@ -2,6 +2,7 @@ import { JSONValue } from '@gen3/core';
 import { FieldRendererFunction } from '../RendererFactory';
 import { Text } from '@mantine/core';
 import { discoveryFieldStyle } from './utils';
+import LabelText from './LabelText';
 import { toString } from 'lodash';
 import React from 'react';
 
@@ -24,13 +25,12 @@ const LabeledParagraph: FieldRendererFunction = (
       key={`study-details-${fieldLabel}-${stringFieldValue}`}
     >
       {fieldLabel ? (
-        <Text
-          tt="uppercase"
+        <LabelText
           fw="500"
           className="p-0.75 mr-4 whitespace-pre-wrap break-words"
         >
           {fieldLabel}
-        </Text>
+        </LabelText>
       ) : (
         <React.Fragment />
       )}

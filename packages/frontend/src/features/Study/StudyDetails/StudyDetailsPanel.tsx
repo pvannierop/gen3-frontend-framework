@@ -5,6 +5,7 @@ import type { JSONObject } from '@gen3/core';
 import type { StudyDetailView } from '../types';
 import StudyGroupPanel from './StudyGroupPanel';
 import { groupHasContent } from './groupHasContent';
+import { LabelTransformProvider } from './StudyItems/Renderers/LabelTransformContext';
 import { JSONPath } from 'jsonpath-plus';
 
 export interface StudyDetailsPanelProps {
@@ -57,7 +58,11 @@ const StudyDetailsPanel = ({
                   {studyConfig.emptyTabText}
                 </Text>
               ) : (
-                <StudyGroupPanel data={data} groups={tab.groups} />
+                <LabelTransformProvider
+                  value={studyConfig.labelTransform ?? 'uppercase'}
+                >
+                  <StudyGroupPanel data={data} groups={tab.groups} />
+                </LabelTransformProvider>
               )}
             </Tabs.Panel>
           );

@@ -193,6 +193,8 @@ engine to determine authorization, so a user authorized to access a parent resou
 - **tabs**: Array of tab configurations, each containing groupings of fields and information.
 - **emptyTabText** (optional): text shown on a tab when none of its groups has content for the record, e.g.
   `"Not available for this data set."`. Default: the tab is empty.
+- **labelTransform** (optional): case of the field labels, `"uppercase"` (default) or `"none"` for labels as they are
+  written in the configuration.
 - A group with **collapsible**: `true` folds and unfolds its fields when its header is clicked; with
   **defaultCollapsed**: `true` it starts folded.
 
