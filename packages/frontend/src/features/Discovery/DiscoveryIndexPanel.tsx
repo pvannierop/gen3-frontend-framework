@@ -36,6 +36,11 @@ import { processSupportedAccessLevels } from './utils';
 export interface DiscoveryIndexPanelProps {
   configuration: DiscoveryIndexConfig;
   indexSelector: ReactNode | null;
+  /**
+   * Whether this panel opens the study of the page's URL, when it has an
+   * itemLoader. False for the other tabs of a page with multiple tabs.
+   */
+  isStudyTab?: boolean;
 }
 
 /**
@@ -48,6 +53,7 @@ export interface DiscoveryIndexPanelProps {
  * @param {Object} props.configuration.features - Defines enabled features (e.g., search, charts, export).
  * @param {Object} props.configuration.minimalFieldMapping - Field mapping configuration, such as `uid`.
  * @param {JSX.Element} props.indexSelector - React component for selecting an index in the discovery panel.
+ * @param {boolean} props.isStudyTab - Whether this panel opens the study of the page's URL (default true).
  *
  * @return {JSX.Element} A fully featured discovery interface including search functionality, a table, charts, filters, and more.
  */
@@ -55,6 +61,7 @@ export interface DiscoveryIndexPanelProps {
 const DiscoveryIndexPanel = ({
   configuration,
   indexSelector,
+  isStudyTab = true,
 }: DiscoveryIndexPanelProps) => {
   const dataHook = useMemo(
     () =>
@@ -82,9 +89,15 @@ const DiscoveryIndexPanel = ({
   );
 
   const parentDivRef = useRef<HTMLDivElement>(null);
+  // resolved from config; stable for the lifetime of the page
+  const itemLoader = configuration.features.itemLoader
+    ? getDiscoveryItemDataLoader(configuration.features.itemLoader)
+    : undefined;
   const studyIdFromWindow = useStudyIdFromWindow();
+  // an item loader opens the study by its id, whatever the table shows; without
+  // one the study has to be among the table's rows, so search for it
   const [searchBarTerms, setSearchBarTerms] = useState<string[]>(
-    studyIdFromWindow ? [studyIdFromWindow] : [],
+    studyIdFromWindow && !itemLoader ? [studyIdFromWindow] : [],
   );
   const [debouncedSearchBarTerms] = useDebouncedValue(
     searchBarTerms,
@@ -140,10 +153,6 @@ const DiscoveryIndexPanel = ({
     selectedAccessLevels: selectedAccessLevels,
   });
 
-  // resolved from config; stable for the lifetime of the page
-  const itemLoader = configuration.features.itemLoader
-    ? getDiscoveryItemDataLoader(configuration.features.itemLoader)
-    : undefined;
   // loads all selected items in one query, for the loaders that have one
   const itemsLoader = configuration.features.itemLoader
     ? getDiscoveryItemsDataLoader(configuration.features.itemLoader)
@@ -364,7 +373,11 @@ const DiscoveryIndexPanel = ({
                 <DiscoveryTable
                   data={data}
                   hits={hits}
-                  studyIdFromWindow={studyIdFromWindow as string}
+                  studyIdFromWindow={
+                    studyIdFromWindow && (isStudyTab || !itemLoader)
+                      ? studyIdFromWindow
+                      : undefined
+                  }
                   dataRequestStatus={dataRequestStatus}
                   setPagination={setPagination}
                   setSorting={setSorting}

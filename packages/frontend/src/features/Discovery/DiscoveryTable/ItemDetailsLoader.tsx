@@ -1,11 +1,13 @@
 import type { ReactElement } from 'react';
 import { useEffect, useRef } from 'react';
 import type { JSONObject } from '@gen3/core';
-import type { DiscoveryItemDataHook } from '../types';
+import type { DiscoveryIndexConfig, DiscoveryItemDataHook } from '../types';
 
 interface ItemDetailsLoaderProps {
   guid: string;
   useItemData: DiscoveryItemDataHook;
+  /** the loader needs it to find the study in the record and set its access level */
+  discoveryConfig?: DiscoveryIndexConfig;
   onLoaded: (data: JSONObject) => void;
   onLoadingChange?: (isLoading: boolean) => void;
   /** the request failed, or finished without returning an item */
@@ -23,12 +25,13 @@ interface ItemDetailsLoaderProps {
 const ItemDetailsLoader = ({
   guid,
   useItemData,
+  discoveryConfig,
   onLoaded,
   onLoadingChange,
   onError,
 }: ItemDetailsLoaderProps): ReactElement | null => {
   const { data, isSuccess, isLoading, isFetching, isError, error } =
-    useItemData({ guid });
+    useItemData({ guid, discoveryConfig });
 
   const isBusy = isLoading || isFetching;
   useEffect(() => {

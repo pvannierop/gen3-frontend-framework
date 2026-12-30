@@ -3,6 +3,7 @@ import { Select, Tabs } from '@mantine/core';
 import type { DiscoveryConfig, DiscoveryIndexConfig } from './types';
 import DiscoveryIndexPanel from './DiscoveryIndexPanel';
 import MessagePanel from '../../components/MessagePanel';
+import { ErrorCard } from '../../components/MessageCards';
 import {
   type CoreState,
   selectAuthzMappingData,
@@ -11,6 +12,9 @@ import {
 import { hasPermission } from '../../lib/authz/hasPermission';
 import { toRule } from '../../lib/authz/routeAuthz';
 import { mergeDefaultTailwindClassnames } from '../../utils';
+import { STUDY_NOT_LOADED_MESSAGE } from './constants';
+import { useStudyIdFromWindow } from './utils/useStudyIdFromWindow';
+import { useStudyTab } from './utils/useStudyTab';
 
 const DEFAULT_CLASSNAMES: Record<string, string> = {
   root: 'flex flex-col items-center p-4 w-full bg-base-lightest',
@@ -25,7 +29,8 @@ export interface DiscoveryProps {
 }
 
 const Discovery = ({ discoveryConfig }: DiscoveryProps) => {
-  const [metadataIndex, setMetadataIndex] = useState<string>('0');
+  // the tab the user selected, if any
+  const [selectedTab, setSelectedTab] = useState<string | undefined>(undefined);
 
   const authMapping = useCoreSelector((state: CoreState) =>
     selectAuthzMappingData(state),
@@ -71,6 +76,10 @@ const Discovery = ({ discoveryConfig }: DiscoveryProps) => {
     }, []);
   }, [discoveryConfig.metadataConfig]);
 
+  // a page opened with a study id in its URL starts on the tab of that study
+  const studyId = useStudyIdFromWindow();
+  const { tab: studyTab, hasNoTab } = useStudyTab(studyId, tabItems);
+
   if (tabItems.length === 0) {
     return <MessagePanel message="No discovery configuration" />;
   }
@@ -85,14 +94,17 @@ const Discovery = ({ discoveryConfig }: DiscoveryProps) => {
     );
   }
 
+  const metadataIndex = selectedTab ?? studyTab ?? tabItems[0].value;
+
   return (
     <div className={mergedClassnames.root}>
+      {hasNoTab && <ErrorCard message={STUDY_NOT_LOADED_MESSAGE} />}
       <Tabs
         className="w-full"
-        defaultValue={metadataIndex}
+        value={metadataIndex}
         variant={discoveryConfig?.tabType}
         onChange={(v: string | null) => {
-          setMetadataIndex(v ?? '0');
+          setSelectedTab(v ?? undefined);
         }}
         classNames={{
           tab: mergedClassnames.tab,
@@ -110,6 +122,7 @@ const Discovery = ({ discoveryConfig }: DiscoveryProps) => {
             <Tabs.Panel value={item.value} key={item.value}>
               <DiscoveryIndexPanel
                 configuration={item.configuration}
+                isStudyTab={item.value === studyTab}
                 indexSelector={
                   tabItems.length < 0 ? (
                     <Select
@@ -117,7 +130,7 @@ const Discovery = ({ discoveryConfig }: DiscoveryProps) => {
                       data={tabItems}
                       value={metadataIndex}
                       onChange={(v: string | null) => {
-                        setMetadataIndex(v ?? '0');
+                        setSelectedTab(v ?? undefined);
                       }}
                     />
                   ) : null

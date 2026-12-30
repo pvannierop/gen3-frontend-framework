@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   MRT_Cell,
   MRT_ColumnDef,
@@ -42,6 +42,11 @@ import DataAccessFilterDropdown from './DataAccessFilterDropdown';
 import { createNumericSort, defaultStringSort } from './sorting';
 import { getDiscoveryItemDataLoader } from '../DataLoaders/registeredItemDataLoaders';
 import ItemDetailsLoader from './ItemDetailsLoader';
+import filterByAccessLevels from '../DataLoaders/processData/filterByAccessLevels';
+import {
+  METADATA_ITEM_AUTHORIZATION_FIELD,
+  STUDY_NOT_LOADED_MESSAGE,
+} from '../constants';
 import { ErrorCard } from '../../../components/MessageCards';
 
 const CompareFn = (fieldValue: string, cmpOp: RowSelectCompareFunctions) => {
@@ -103,7 +108,8 @@ const DiscoveryTable = ({
   selectedFieldsForSearchIndexing,
   discoveryConfig,
 }: DiscoveryTableProps) => {
-  const { discoveryConfig: configuration } = useDiscoveryContext();
+  const { discoveryConfig: configuration, enabledAccessLevels } =
+    useDiscoveryContext();
   const { setStudyDetails } = useStudyContext();
   const { isLoading, isError, isFetching } = dataRequestStatus;
   const manualSortingAndPagination =
@@ -151,9 +157,22 @@ const DiscoveryTable = ({
       configuration.minimalFieldMapping.uid,
     ],
   );
+  const onItemError = useCallback(() => {
+    setItemError(STUDY_NOT_LOADED_MESSAGE);
+    setItemRequest(undefined);
+  }, []);
   const onItemLoaded = useCallback(
     (item: JSONObject) => {
       if (!itemRequest) return;
+      // a link can ask for a study that the table leaves out because of its access level
+      if (
+        configuration.features.authorization.enabled &&
+        METADATA_ITEM_AUTHORIZATION_FIELD in item &&
+        filterByAccessLevels([item], [...enabledAccessLevels]).length === 0
+      ) {
+        onItemError();
+        return;
+      }
       // the drawer keys off the uid field, which the item may not contain
       setStudyDetails({
         [configuration.minimalFieldMapping.uid]: itemRequest.guid,
@@ -163,14 +182,15 @@ const DiscoveryTable = ({
       // state after a header sort/filter) would replay it and reopen the drawer
       setItemRequest(undefined);
     },
-    [setStudyDetails, itemRequest, configuration.minimalFieldMapping.uid],
+    [
+      setStudyDetails,
+      itemRequest,
+      onItemError,
+      enabledAccessLevels,
+      configuration.features.authorization.enabled,
+      configuration.minimalFieldMapping.uid,
+    ],
   );
-  const onItemError = useCallback(() => {
-    setItemError(
-      'Unable to load the details for this study. It may not exist or you may not have access to it.',
-    );
-    setItemRequest(undefined);
-  }, []);
 
   // the study id from the URL should open the details drawer only once per page
   // load; otherwise any later data change (e.g. clearing the search) reopens it
@@ -407,12 +427,13 @@ const DiscoveryTable = ({
     );
   }
   return (
-    <React.Fragment>
+    <div className="flex flex-col w-full min-w-0">
       {itemLoader && itemRequest && (
         <ItemDetailsLoader
           key={`${itemRequest.guid}-${itemRequest.nonce}`}
           guid={itemRequest.guid}
           useItemData={itemLoader}
+          discoveryConfig={configuration}
           onLoaded={onItemLoaded}
           onLoadingChange={setIsItemLoading}
           onError={onItemError}
@@ -433,7 +454,7 @@ const DiscoveryTable = ({
         <LoadingOverlay visible={dataRequestStatus.isLoading} />
         <MantineReactTable table={table} />
       </div>
-    </React.Fragment>
+    </div>
   );
 };
 
