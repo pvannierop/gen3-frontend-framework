@@ -13,12 +13,12 @@ import { isTopBarLinkButton } from './types';
 import { modals } from '@mantine/modals';
 import { useIsUserLoggedIn } from '@gen3/core';
 import NavigationIndicator from './NavigationIndicator';
+import { useSettledAuthentication } from './useSettledAuthentication';
 
 const processTopBarItems = (
   items: TopBarItems[],
   isLoggedIn: boolean,
   classNames: StylingOverrideWithMergeControl,
-  dividerClassname: string,
 ): ReactElement[] => {
   return items.reduce((acc: ReactElement[], item: TopBarItems) => {
     // check to see if item requires login
@@ -53,11 +53,6 @@ const processTopBarItems = (
               />
             )}
           </a>
-          <Divider
-            size="md"
-            orientation="vertical"
-            classNames={{ root: dividerClassname }}
-          />
         </React.Fragment>
       ) : (
         <React.Fragment key={`${item.name}-topbar-item`}>
@@ -100,11 +95,6 @@ const processTopBarItems = (
               }
             />
           )}
-          <Divider
-            size="md"
-            orientation="vertical"
-            classNames={{ root: dividerClassname }}
-          />
         </React.Fragment>
       ),
     );
@@ -136,6 +126,7 @@ const TopBar = ({
   };
 
   const isLoggedIn = useIsUserLoggedIn();
+  const authenticated = useSettledAuthentication();
 
   const mergedClassnames = mergeDefaultTailwindClassnames(
     classNamesDefaults,
@@ -147,6 +138,33 @@ const TopBar = ({
     itemClassnames,
   );
 
+  // everything that is shown, so that the dividers are only between two of them
+  const entries = processTopBarItems(items, isLoggedIn, mergedItemClassnames);
+  if (loginButtonVisibility !== LoginButtonVisibility.Hidden) {
+    if (authenticated) {
+      entries.push(
+        <AccountButton
+          key="topbar-account"
+          classNames={mergedItemClassnames}
+          link={accountLink}
+        />,
+      );
+    }
+    if (
+      authenticated ||
+      loginButtonVisibility !== LoginButtonVisibility.LogoutOnly
+    ) {
+      entries.push(
+        <LoginButton
+          key="topbar-login"
+          visibility={loginButtonVisibility}
+          externalLoginUrl={externalLoginUrl}
+          classNames={mergedItemClassnames}
+        />,
+      );
+    }
+  }
+
   return (
     <div>
       <header className={extractClassName('root', mergedClassnames)}>
@@ -155,34 +173,20 @@ const TopBar = ({
           aria-label="top most navigation"
           className="flex flex-wrap justify-end items-center align-middle"
         >
-          {processTopBarItems(
-            items,
-            isLoggedIn,
-            mergedItemClassnames,
-            extractClassName('divider', mergedClassnames),
-          )}
-          {loginButtonVisibility != LoginButtonVisibility.Hidden ? (
-            <>
-              <span className="flex items-center align-middle [&>*:only-child]:hidden">
-                <AccountButton
-                  classNames={mergedItemClassnames}
-                  link={accountLink}
-                />
+          {entries.map((entry, index) => (
+            <React.Fragment key={entry.key}>
+              {index > 0 && (
                 <Divider
                   size="md"
+                  orientation="vertical"
                   classNames={{
                     root: extractClassName('divider', mergedClassnames),
                   }}
-                  orientation="vertical"
                 />
-              </span>
-              <LoginButton
-                visibility={loginButtonVisibility}
-                externalLoginUrl={externalLoginUrl}
-                classNames={mergedItemClassnames}
-              />
-            </>
-          ) : null}
+              )}
+              {entry}
+            </React.Fragment>
+          ))}
         </div>
       </header>
     </div>

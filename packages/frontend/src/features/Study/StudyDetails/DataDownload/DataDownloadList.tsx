@@ -27,6 +27,8 @@ interface DataDownloadListProps {
   readonly showFileSize?: boolean;
   /** Tighter rows with an icon-only download button; default false. */
   readonly compact?: boolean;
+  /** Section added to the name of the Download All Files zip; default none. */
+  readonly zipFilenameSection?: string;
 }
 
 type DataDownloadListData = {
@@ -40,6 +42,7 @@ const DataDownloadList = ({
   enableDownloadAllFiles,
   showFileSize = false,
   compact = false,
+  zipFilenameSection,
 }: DataDownloadListProps) => {
   const { discoveryConfig } = useDiscoveryContext();
   const { dataObjectField: defaultDataObjectField } = discoveryConfig.features
@@ -56,6 +59,7 @@ const DataDownloadList = ({
         data={data}
         dataObjectField={dataObjectField}
         enableDownloadAllFiles={enableDownloadAllFiles}
+        zipFilenameSection={zipFilenameSection}
       />
       {dataDownloadListData.dataForDataDownloadListHasBeenTruncated && (
         <Alert

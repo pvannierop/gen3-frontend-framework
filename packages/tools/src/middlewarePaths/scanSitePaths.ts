@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import nextEnv from '@next/env';
 import { parseArgs } from 'node:util';
+import { matchAllPattern, needsMatchAll } from './matchAll';
 
 const { loadEnvConfig } = nextEnv;
 
@@ -11,44 +12,6 @@ loadEnvConfig(process.cwd(), dev);
 
 const GEN3_COMMONS_NAME = process.env.NEXT_PUBLIC_GEN3_COMMONS_NAME || 'gen3';
 const LOGIN_ROUTE = '/Login';
-// Paths the match-all proxy must not intercept: Next internals, static assets and the
-// backend services that the dev server proxies to the commons via rewrites (see
-// next.config.js). Redirecting those to /Login would break API calls such as /_status.
-const BACKEND_PROXY_PATHS = [
-  '_status',
-  'user',
-  'guppy',
-  'job',
-  'mds',
-  'ai-search',
-  'authz',
-  'lw-workspace',
-  'wts',
-  'library',
-  'manifests',
-  'dashboard',
-  'requestor',
-  'index',
-  'workspace-api',
-  'frontend-api',
-];
-const MATCH_ALL_EXCLUSIONS = [
-  '_next/static',
-  '_next/image',
-  '_next/data',
-  'api',
-  '401',
-  '403',
-  '404',
-  'no-workspace-access',
-  'favicon.ico',
-  '.*\\.ico$',
-  '.*\\.png$',
-  '.*\\.jpg$',
-  '.*\\.svg$',
-  '.*\\.json$',
-  ...BACKEND_PROXY_PATHS.map((p) => `${p}(?:/|$)`),
-];
 
 const PAGE_EXT_RE = /\.(tsx|ts|jsx|js)$/;
 
@@ -202,8 +165,8 @@ function writeGeneratedMiddlewareEntryTs(
  * Configures and generates proxy route matchers based on authentication and routing requirements.
  *
  * The function determines the set of proxy routes based on the authentication configuration and
- * whether all pages require login. It generates appropriate route matchers for proxy processing
- * and writes the resulting matchers to a TypeScript file for use in the application.
+ * whether all pages require login or are not found by default. It generates appropriate route matchers
+ * for proxy processing and writes the resulting matchers to a TypeScript file for use in the application.
  *
  * @param {boolean} [useScanAllPaths=false] - A flag to determine whether to include all application routes
  *                                            in the proxy path matcher. If true, all application routes
@@ -216,17 +179,17 @@ const createMiddlewareRoutes = (
   forceMatchAll = false,
 ) => {
   const authConfig = loadAuthConfig();
-  const allPagesRequireLogin = authConfig?.routes?.['*']?.loginRequired;
+  const catchAll = authConfig?.routes?.['*'];
 
   let routes;
-  if (allPagesRequireLogin || forceMatchAll) {
+  if (needsMatchAll(catchAll) || forceMatchAll) {
     console.log(
-      'All pages require login. Adding all routes to proxy path matcher.',
+      'The proxy covers all pages. Adding all routes to proxy path matcher.',
     );
     routes = useScanAllPaths ? getPagesRoutes() : []; // setting to [] will cause the matcher to be set below
   } else {
     console.log(
-      'Some pages require login. Adding authz routes to proxy  path matcher.',
+      'The proxy covers some pages. Adding authz routes to proxy path matcher.',
     );
     routes = getMatcherFromAuthConfig(authConfig);
   }
@@ -235,7 +198,7 @@ const createMiddlewareRoutes = (
   let matcher = (routes || []).map(routeToMiddlewareMatcher);
 
   if (matcher.length === 0) {
-    matcher = [`/((?!${MATCH_ALL_EXCLUSIONS.join('|')}).*)`];
+    matcher = [matchAllPattern(catchAll)];
   }
 
   // The proxy redirects logged in users away from the Login page, so it must see /Login

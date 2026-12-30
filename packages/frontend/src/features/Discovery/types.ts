@@ -282,6 +282,7 @@ export interface ExportToWorkspaceConfig {
   manifestFieldName?: string;
   enableDownloadManifest: boolean;
   downloadManifestButtonText?: string;
+  maxDownloadAllSize?: number; // bytes; above it a text replaces a file list's Download All Files button
   [key: string]: unknown;
 }
 

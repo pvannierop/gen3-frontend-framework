@@ -20,10 +20,14 @@ export async function proxy(req: NextRequest) {
   const loginStatus = await getLoginStatus(req.headers.get('Cookie') || '');
   const loggedIn = isLoggedIn(loginStatus);
 
-  // Logged in users have no reason to see the Login page: send them to Profile.
+  // Logged in users have no reason to see the Login page: send them to Profile, or home if the
+  // site has no Profile page.
   if (pathname === '/Login') {
     if (loggedIn) {
-      return NextResponse.redirect(new URL('/Profile', req.url));
+      const target = resolveRoute(routeConfig, '/Profile')?.notFound
+        ? '/'
+        : '/Profile';
+      return NextResponse.redirect(new URL(target, req.url));
     } else {
       return NextResponse.next();
     }
@@ -32,6 +36,12 @@ export async function proxy(req: NextRequest) {
   // Public route: not listed in Arborist config
   if (!rule) {
     return NextResponse.next();
+  }
+
+  if (rule.notFound) {
+    const notFoundUrl = req.nextUrl.clone();
+    notFoundUrl.pathname = '/404';
+    return NextResponse.rewrite(notFoundUrl, { status: 404 });
   }
 
   const needsAuthz = Array.isArray(rule.authz) && rule.authz.length > 0;

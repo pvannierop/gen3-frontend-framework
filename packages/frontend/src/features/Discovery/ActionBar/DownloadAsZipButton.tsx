@@ -14,8 +14,12 @@ const DownloadAllAsZipButton = ({
   exportDataFields,
   size,
   variant,
+  filenameSection,
 }: ExportActionButtonProps<Record<string, unknown>, ZipExportActionButton> &
-  Pick<ButtonProps, 'size' | 'variant'>) => {
+  Pick<ButtonProps, 'size' | 'variant'> & {
+    /** Part of the study that is zipped, added to the name of the zip of one study. */
+    filenameSection?: string;
+  }) => {
   const { dataObjectField, datasetIdField } = exportDataFields;
   const { isAuthenticated } = useIsAuthenticated();
   const { disabled, disabledReason } = getDisabledState(
@@ -36,6 +40,7 @@ const DownloadAllAsZipButton = ({
     zipFilename = generateFilenameWithoutPrefix(
       'all_files',
       Object.keys(fileMetadata)[0],
+      filenameSection,
     );
   } else {
     zipFilename = generateFilenameWithoutPrefix('all_files');
@@ -51,7 +56,7 @@ const DownloadAllAsZipButton = ({
       tooltipText={
         disabledReason ??
         buttonConfig.tooltip ??
-        'Directly download data (up to 250Mb) from selected studies'
+        'Directly download data (up to 250 MB) from selected studies'
       }
       disabled={disabled || buttonConfig.disabled}
       size={size}

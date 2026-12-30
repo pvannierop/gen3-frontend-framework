@@ -101,3 +101,42 @@ export const LoggedIn: Story = {
     },
   },
 };
+
+/** `emptyTabText` is shown on a tab none of whose groups has content */
+export const EmptyTab: Story = {
+  args: {
+    data: { title: 'Example study' },
+    studyConfig: {
+      headerField: 'title',
+      emptyTabText: 'Not available for this data set.',
+      tabs: [
+        {
+          tabName: 'Clinical data',
+          groups: [
+            {
+              header: 'Clinical data files',
+              fields: [
+                {
+                  name: 'Clinical data files',
+                  field: 'clinical_files',
+                  contentType: 'dataDownloadList',
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  },
+};
+
+/** `labelTransform: 'none'` keeps the case of the field labels */
+export const LabelsInNormalCase: Story = {
+  args: {
+    data: testData as unknown as JSONObject,
+    studyConfig: {
+      ...(testStudyConfig as unknown as StudyDetailView),
+      labelTransform: 'none',
+    },
+  },
+};

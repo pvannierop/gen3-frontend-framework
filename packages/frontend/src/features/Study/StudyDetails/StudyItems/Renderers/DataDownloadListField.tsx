@@ -13,6 +13,7 @@ import DataDownloadList from '../../DataDownload/DataDownloadList';
  * params.enableDownloadAllFiles: false hides the list's Download All Files button.
  * params.showFileSize: true shows each file's size;
  * params.compact: true gives tighter rows with an icon-only download button.
+ * params.zipFilenameSection: section added to the name of its zip.
  * @returns {ReactElement } A React element showing items the user can download
  */
 const DataDownloadListField: FieldRendererFunction = (
@@ -27,6 +28,7 @@ const DataDownloadListField: FieldRendererFunction = (
       enableDownloadAllFiles={params?.enableDownloadAllFiles !== false}
       showFileSize={params?.showFileSize === true}
       compact={params?.compact === true}
+      zipFilenameSection={params?.zipFilenameSection}
     />
   );
 };

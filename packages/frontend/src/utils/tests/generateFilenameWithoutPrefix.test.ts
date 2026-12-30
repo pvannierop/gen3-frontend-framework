@@ -94,6 +94,20 @@ describe('GenerateFilenameWithoutPrefix', () => {
     });
   });
 
+  describe('with section', () => {
+    test.each([
+      ['clinical-data', 'clinical-data'],
+      ['Clinical data', 'Clinical-data'],
+      ['../a/b: c?', '..-a-b-c'],
+      ['', ''],
+      ['///', ''],
+    ])('section "%s" is added as "%s"', (section, expected) => {
+      expect(GenerateFilenameWithoutPrefix('all_files', STUDY, section)).toBe(
+        `${HOST}-${STUDY}${expected ? `-${expected}` : ''}-${DATE}`,
+      );
+    });
+  });
+
   describe('unknown fileCategory', () => {
     let consoleSpy: jest.SpyInstance;
 

@@ -1,9 +1,4 @@
-module.exports = {
+export default {
   preset: 'ts-jest',
   testEnvironment: 'node',
-  globalSetup: '<rootDir>/setupTests.ts',
-  moduleNameMapper: {
-    '^@/core/(.*)$': '<rootDir>/src/$1',
-  },
-  modulePaths: ['<rootDir>'],
 };

@@ -75,6 +75,10 @@ Configurable features to enhance the user interface and functionality:
 - **tagsColumn**: Controls the display of tags directly within the table.
 - **tagsInDescription**: Whether to include tags in descriptions.
 - **exportToWorkspace**: Configuration related to exporting data to a workspace.
+  - **maxDownloadAllSize** (optional): maximum total size, in bytes, of the files that _Download All Files_ of a
+    `dataDownloadList` offers as one zip, e.g. `250000000`. For a larger list a text with this limit replaces the
+    button. The sizes come from each file's `file_size`; a list with a file without a size keeps the button. Default:
+    no maximum.
 
 ##### Page Title and Search
 
@@ -208,6 +212,10 @@ engine to determine authorization, so a user authorized to access a parent resou
 
 - **headerField**: Field used for the header in the detail view.
 - **tabs**: Array of tab configurations, each containing groupings of fields and information.
+- **emptyTabText** (optional): text shown on a tab when none of its groups has content for the record, e.g.
+  `"Not available for this data set."`. Default: the tab is empty.
+- **labelTransform** (optional): case of the field labels, `"uppercase"` (default) or `"none"` for labels as they are
+  written in the configuration.
 - A group with **collapsible**: `true` folds and unfolds its fields when its header is clicked; with
   **defaultCollapsed**: `true` it starts folded.
 - How a field is shown depends on its `contentType`; see
@@ -272,6 +280,8 @@ Some types have an alternative renderer, chosen with the field's `renderer`: `st
 - `params.showFileSize` (default `false`): show each file's size, from its `file_size` in bytes.
 - `params.compact` (default `false`): tighter rows, with an icon instead of the _Download File_
   button.
+- `params.zipFilenameSection` (default: none): text added to the name of the list's _Download All Files_ zip, between
+  the study's ID and the date, e.g. `"clinical-data"`.
 
 ```json
 {

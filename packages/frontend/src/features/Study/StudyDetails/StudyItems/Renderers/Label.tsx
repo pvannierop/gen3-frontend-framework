@@ -1,5 +1,5 @@
 import React, { ReactElement } from 'react';
-import { Text } from '@mantine/core';
+import LabelText from './LabelText';
 
 /**
  * Renders a label for a field. If the label text is undefined, returns an empty fragment.
@@ -7,14 +7,13 @@ import { Text } from '@mantine/core';
  */
 const Label = (labelText?: string): ReactElement =>
   labelText ? (
-    <Text
-      tt="uppercase"
+    <LabelText
       fw="700"
       size="sm"
       className="p-0.75 whitespace-pre-wrap break-words"
     >
       {labelText}
-    </Text>
+    </LabelText>
   ) : (
     <React.Fragment />
   );
