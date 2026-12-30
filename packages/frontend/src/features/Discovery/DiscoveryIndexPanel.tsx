@@ -29,6 +29,7 @@ import DiscoveryDropdownTagViewer from './DiscoveryDropdownTagViewer';
 import {
   getDefaultSelectedTags,
   getDefaultTagPanelOpen,
+  isDefaultSearch,
 } from './tagSearchDefaults';
 import { IoIosArrowDown, IoIosArrowUp, IoIosRefresh } from 'react-icons/io';
 import DiscoveryProvider from './DiscoveryProvider';
@@ -190,6 +191,16 @@ const DiscoveryIndexPanel = ({
     );
   }, [tagCategoryData, categoryTypes]);
 
+  const isSearchReset = isDefaultSearch(
+    searchBarTerms,
+    selectedTags,
+    configuration.features.search,
+  );
+  const resetSearch = () => {
+    setSearchBarTerms([]);
+    setSelectedTags(getDefaultSelectedTags(configuration.features.search));
+  };
+
   return (
     <DiscoveryProvider
       discoveryConfig={configuration}
@@ -246,17 +257,13 @@ const DiscoveryIndexPanel = ({
                       <Grid.Col span={4}>
                         <div className="flex justify-end items-center">
                           <Button
-                            onClick={() => setSelectedTags({})}
+                            onClick={resetSearch}
                             variant="outline"
                             leftSection={<IoIosRefresh />}
                             className={
-                              Object.keys(selectedTags).length === 0
-                                ? 'border-gray-400 mr-2'
-                                : 'mr-2'
+                              isSearchReset ? 'border-gray-400 mr-2' : 'mr-2'
                             }
-                            data-disabled={
-                              Object.keys(selectedTags).length === 0
-                            }
+                            data-disabled={isSearchReset}
                           >
                             Reset
                           </Button>

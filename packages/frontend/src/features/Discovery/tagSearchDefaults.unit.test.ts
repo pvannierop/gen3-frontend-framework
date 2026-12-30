@@ -1,6 +1,7 @@
 import {
   getDefaultSelectedTags,
   getDefaultTagPanelOpen,
+  isDefaultSearch,
 } from './tagSearchDefaults';
 
 describe('tag search defaults', () => {
@@ -28,5 +29,31 @@ describe('tag search defaults', () => {
       Public: true,
     });
     expect(getDefaultTagPanelOpen(search)).toBe(true);
+  });
+});
+
+describe('isDefaultSearch', () => {
+  const search = {
+    tagSearchDropdown: { enabled: true, defaultSelectedTags: ['Latest'] },
+  };
+
+  it('is true with an empty search box and the default tags', () => {
+    expect(isDefaultSearch([], { Latest: true }, search)).toBe(true);
+    expect(isDefaultSearch([''], { Latest: true }, search)).toBe(true);
+    expect(isDefaultSearch([], {})).toBe(true);
+  });
+
+  it('is false with a search', () => {
+    expect(isDefaultSearch(['lung'], { Latest: true }, search)).toBe(false);
+  });
+
+  it('is false when a tag was removed, added or replaced', () => {
+    expect(isDefaultSearch([], {}, search)).toBe(false);
+    expect(isDefaultSearch([], { Latest: false }, search)).toBe(false);
+    expect(isDefaultSearch([], { Latest: true, Public: true }, search)).toBe(
+      false,
+    );
+    expect(isDefaultSearch([], { Public: true }, search)).toBe(false);
+    expect(isDefaultSearch([], { Public: true })).toBe(false);
   });
 });
