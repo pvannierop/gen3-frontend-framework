@@ -23,6 +23,10 @@ interface DataDownloadListProps {
   readonly dataObjectField?: string;
   /** Show the Download All Files button above the list; default true. */
   readonly enableDownloadAllFiles?: boolean;
+  /** Show each file's size (its `file_size`, in bytes); default false. */
+  readonly showFileSize?: boolean;
+  /** Tighter rows with an icon-only download button; default false. */
+  readonly compact?: boolean;
 }
 
 type DataDownloadListData = {
@@ -34,6 +38,8 @@ const DataDownloadList = ({
   data,
   dataObjectField,
   enableDownloadAllFiles,
+  showFileSize = false,
+  compact = false,
 }: DataDownloadListProps) => {
   const { discoveryConfig } = useDiscoveryContext();
   const { dataObjectField: defaultDataObjectField } = discoveryConfig.features
@@ -63,6 +69,8 @@ const DataDownloadList = ({
             key={`${fileInfo.guid}_${i}`}
             guid={toString(fileInfo.guid)}
             title={toString(fileInfo.title)}
+            size={showFileSize ? fileInfo.size : undefined}
+            compact={compact}
             {...downloadAccess}
           />
         ),
