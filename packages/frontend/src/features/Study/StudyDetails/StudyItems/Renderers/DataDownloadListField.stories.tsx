@@ -86,3 +86,32 @@ export const NoDataProvided: Story = {
     __manifest: '',
   } as unknown as never,
 };
+
+export const LongTitlesInNarrowPanel: Story = {
+  decorators: [
+    (Story) => (
+      <div className="w-80">
+        <Story />
+      </div>
+    ),
+  ],
+  args: {
+    __manifest: [
+      {
+        md5sum: 'a',
+        file_size: 535337,
+        file_name:
+          'a_long_file_name_without_any_spaces_that_does_not_fit_in_a_narrow_panel.txt',
+        commons_url: 'externaldata.healdata.org',
+        object_id: '1',
+      },
+      {
+        md5sum: 'b',
+        file_size: 419168,
+        file_name: 'Short name.pdf',
+        commons_url: 'externaldata.healdata.org',
+        object_id: '2',
+      },
+    ],
+  } as unknown as never,
+};
