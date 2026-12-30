@@ -121,7 +121,7 @@ const TopBar = ({
   itemClassnames = {},
 }: TopBarProps) => {
   const classNamesDefaults = {
-    root: 'flex justify-end items-center align-middle w-full bg-secondary-lighter',
+    root: 'flex justify-end items-center align-middle w-full bg-secondary-lighter overflow-x-auto',
     login: 'font-content hover:border-accent',
     divider: 'border-accent my-2',
   };
@@ -153,7 +153,7 @@ const TopBar = ({
         <div
           role="navigation"
           aria-label="top most navigation"
-          className="flex items-center align-middle"
+          className="flex flex-wrap justify-end items-center align-middle"
         >
           {processTopBarItems(
             items,

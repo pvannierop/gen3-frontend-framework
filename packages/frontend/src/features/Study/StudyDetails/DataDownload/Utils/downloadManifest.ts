@@ -56,7 +56,7 @@ const downloadManifest = (
   } else {
     manifest.push(...resourceManifest);
   }
-  downloadJsonFile(`${filename}.json`, resourceManifest);
+  downloadJsonFile(`${filename}.json`, manifest);
 };
 
 export default downloadManifest;
