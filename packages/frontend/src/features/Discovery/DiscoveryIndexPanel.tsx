@@ -256,7 +256,7 @@ const DiscoveryIndexPanel = ({
                     align="flex-start"
                     classNames={{ root: 'w-full' }}
                   >
-                    <Grid.Col span={8}>
+                    <Grid.Col span={{ base: 12, sm: 8 }}>
                       <SearchInputWithSuggestions
                         searchBarTerms={searchBarTerms}
                         setSearchBarTerms={setSearchBarTerms}
@@ -276,8 +276,8 @@ const DiscoveryIndexPanel = ({
                       />
                     </Grid.Col>
                     {enableSearchableTags && (
-                      <Grid.Col span={4}>
-                        <div className="flex justify-end items-center">
+                      <Grid.Col span={{ base: 12, sm: 4 }}>
+                        <div className="flex flex-wrap items-center gap-y-2 *:shrink-0 lg:justify-end">
                           <Button
                             onClick={resetSearch}
                             variant="outline"
@@ -311,7 +311,7 @@ const DiscoveryIndexPanel = ({
                         </div>
                       </Grid.Col>
                     )}
-                    <Grid.Col span={8}>
+                    <Grid.Col span={{ base: 12, sm: 8 }}>
                       {enableSearchInputSelectableFields && (
                         <SearchInputSelectableFields
                           searchMode={searchMode}
