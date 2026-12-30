@@ -24,6 +24,8 @@ The configuration for the Discovery Page is divided into several sections:
 #### a. Table Configuration (`tableConfig`)
 
 - **selectableRows**: Boolean to enable selection of rows in tables.
+- **showFilterSummary**: `true` shows a line above the table when the search or filters hide studies, e.g. "Showing 3 of
+  23 data sets · Filter: Latest", with a "Show all" button. Default `false`.
 - **expandableRows**: Boolean to allow rows to be expandable for more details.
 - **sortOrderField**: Name of the metadata field that sets the order of the rows, `sort_order` by default. The
   field holds a natural number; the lowest number is the top row, and studies without one come last. Use dots

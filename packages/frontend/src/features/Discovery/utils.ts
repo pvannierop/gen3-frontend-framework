@@ -1,6 +1,7 @@
 import { JSONPath } from 'jsonpath-plus';
 import type { AuthzMapping, JSONObject } from '@gen3/core';
-import type { DiscoveryIndexConfig } from './types';
+import type { DiscoveryIndexConfig, SelectedTags } from './types';
+import type { AdvancedSearchTerms } from './Search/types';
 import { AccessLevel } from '../../utils';
 
 export const jsonPathAccessor = (path: string) => (row: JSONObject) => {
@@ -84,6 +85,21 @@ export const processSupportedAccessLevels = (
     },
     [],
   );
+};
+
+/** The names of the filters the user has on, in the order of the page: tags, advanced search, access. */
+export const getActiveFilters = (
+  selectedTags: SelectedTags,
+  advancedSearchTerms: AdvancedSearchTerms,
+  isAccessFiltered: boolean,
+): string[] => {
+  const selected = (values: Record<string, boolean>) =>
+    Object.keys(values ?? {}).filter((value) => values[value]);
+  return [
+    ...selected(selectedTags),
+    ...Object.values(advancedSearchTerms.filters).flatMap(selected),
+    ...(isAccessFiltered ? ['Data access'] : []),
+  ];
 };
 
 export const hasAccess = (mapping: AuthzMapping, required: Array<string>) => {

@@ -23,7 +23,10 @@ import type { SummaryStatisticsConfig } from '../../Statistics';
 import type { SummaryStatistics } from '../../Statistics/types';
 import { useDeepCompareEffect } from 'use-deep-compare';
 import type { GetDataProps, GetDataResponse, MetadataDataHook } from '../types';
-import { getManualSortingAndPagination } from '../../utils';
+import {
+  getManualSortingAndPagination,
+  processSupportedAccessLevels,
+} from '../../utils';
 import { useStudiesWithIds } from '../useStudiesWithIds';
 import { useAuthzMappings } from '../useAuthzMappings';
 import { prepareStudies } from '../prepareStudies';
@@ -468,6 +471,19 @@ export const useLoadAllData = ({
     discoveryConfig?.features?.authorization.enabled,
   ]);
 
+  // what the user can get to by clearing the search and all filters: the access
+  // levels that the configuration doesn't enable stay hidden
+  const total = useMemo(
+    () =>
+      discoveryConfig?.features?.authorization.enabled
+        ? filterByAccessLevels(
+            mdsData,
+            processSupportedAccessLevels(discoveryConfig),
+          ).length
+        : mdsData.length,
+    [mdsData, discoveryConfig],
+  );
+
   // fully filtered data: search → access levels → tags
   const filteredByTags = useMemo(
     () =>
@@ -514,6 +530,7 @@ export const useLoadAllData = ({
   return {
     data: manualSortingAndPagination ? paginatedData : orderedData,
     hits: filteredByTags.length,
+    total,
     missingIdCount: missingIdCount ?? 0,
     clearSearch: clearSearchTerms,
     suggestions: suggestions,

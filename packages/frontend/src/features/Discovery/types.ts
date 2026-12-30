@@ -73,6 +73,8 @@ export interface DataRequestStatus {
 export interface DiscoverDataHookResponse {
   data: Array<JSONObject>;
   hits: number;
+  /** number of studies without any search or filter of the user; undefined if the loader doesn't know it */
+  total?: number;
   /** number of studies dropped because they have no uid field */
   missingIdCount?: number;
   advancedSearchFilterValues: ReadonlyArray<KeyValueSearchFilter>;
@@ -194,6 +196,7 @@ interface DiscoveryTableConfig {
   selectableRows?: boolean; // set to true to enable all selectable rows
   selectableRowConfiguration?: SelectableRowConfiguration; // set to a specific condition to enable specific rows
   expandableRows?: boolean;
+  showFilterSummary?: boolean; // show how many studies the search and filters leave, default false
   expandingRowRenderFunction?: string;
   size?: string;
   sortOrderField?: string; // field with the natural number that orders the rows, default sort_order
