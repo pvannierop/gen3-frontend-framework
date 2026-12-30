@@ -80,6 +80,13 @@ const isSelectable = (
   return CompareFn(fieldValue, config.compareFunction);
 };
 
+// A study is two table rows: its cells, and the detail panel under them. Hovering one
+// also gives the other its hover color; `!` beats the table's unlayered CSS.
+const STUDY_ROW_CLASSNAME =
+  'cursor-pointer [&:has(+.mantine-Table-tr-detail-panel:hover)>td]:!bg-[var(--mrt-row-hover-background-color)]';
+const STUDY_DETAIL_ROW_CLASSNAME =
+  'cursor-pointer [&:hover>td]:!bg-[var(--mrt-row-hover-background-color)] [tr:hover+&>td]:!bg-[var(--mrt-row-hover-background-color)]';
+
 interface DiscoveryTableProps {
   data: Array<MRT_RowData>;
   hits: number;
@@ -382,7 +389,10 @@ const DiscoveryTable = ({
           title: 'No data available to export or download',
         };
     },
-    mantineTableBodyRowProps: ({ row }) => ({
+    mantineTableBodyRowProps: ({ row, isDetailPanel }) => ({
+      className: isDetailPanel
+        ? STUDY_DETAIL_ROW_CLASSNAME
+        : STUDY_ROW_CLASSNAME,
       onClick: () => {
         selectStudy(row.original);
       },
