@@ -42,13 +42,39 @@ describe('FilterSummary', () => {
     expect(onShowAll).toHaveBeenCalledTimes(1);
   });
 
-  it.each([[23], [undefined]])(
-    'renders nothing when nothing is hidden or the total is unknown (%s)',
-    (total) => {
-      render(<FilterSummary {...props} hits={23} total={total} />);
-      expect(screen.queryByRole('status')).toBeNull();
+  it('has nothing to clear when there is no search or filter', () => {
+    render(<FilterSummary {...props} hits={23} />);
+    expect(screen.getByRole('status').textContent).toBe(
+      'Showing 23 of 23 data sets',
+    );
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it.each([
+    [['Latest'], ''],
+    [[], 'lung'],
+  ])(
+    'can clear a filter or search that hides nothing (%s, "%s")',
+    (filters, searchTerm) => {
+      render(
+        <FilterSummary
+          {...props}
+          hits={23}
+          filters={filters}
+          searchTerm={searchTerm}
+        />,
+      );
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Showing 23 of 23 data sets',
+      );
+      expect(screen.getByRole('button', { name: 'Show all' })).toBeVisible();
     },
   );
+
+  it('renders nothing when the total is unknown', () => {
+    render(<FilterSummary {...props} total={undefined} />);
+    expect(screen.queryByRole('status')).toBeNull();
+  });
 });
 
 describe('getActiveFilters', () => {

@@ -26,7 +26,7 @@ The configuration for the Discovery Page is divided into several sections:
 - **growWithPage**: `true` shows all the rows of the table page at full height, so that the browser page scrolls. By default
   the rows scroll in their own box, under a fixed header.
 - **selectableRows**: Boolean to enable selection of rows in tables.
-- **showFilterSummary**: `true` shows a line above the table when the search or filters hide studies, e.g. "Showing 3 of
+- **showFilterSummary**: `true` shows a line above the table with the number of studies shown, e.g. "Showing 3 of
   23 data sets · Filter: Latest", with a "Show all" button. Default `false`.
 - **expandableRows**: Boolean to allow rows to be expandable for more details.
 - **sortOrderField**: Name of the metadata field that sets the order of the rows, `sort_order` by default. The

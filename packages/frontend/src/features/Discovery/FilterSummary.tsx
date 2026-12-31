@@ -15,7 +15,7 @@ export interface FilterSummaryProps {
 
 /**
  * One line that says how many studies the search and filters leave, and which these are.
- * Renders nothing when all the studies are shown.
+ * "Show all" is there when there is a search or filter to clear, or studies are hidden.
  */
 const FilterSummary = ({
   hits,
@@ -24,7 +24,9 @@ const FilterSummary = ({
   searchTerm,
   onShowAll,
 }: FilterSummaryProps): ReactElement | null => {
-  if (total === undefined || hits >= total) return null;
+  if (total === undefined) return null;
+
+  const canShowAll = hits < total || filters.length > 0 || searchTerm !== '';
 
   const parts = [
     `Showing ${hits.toLocaleString()} of ${total.toLocaleString()} data sets`,
@@ -39,9 +41,11 @@ const FilterSummary = ({
       <Text size="sm" role="status">
         {parts.join(' \u00b7 ')}
       </Text>
-      <Anchor component="button" type="button" size="sm" onClick={onShowAll}>
-        Show all
-      </Anchor>
+      {canShowAll && (
+        <Anchor component="button" type="button" size="sm" onClick={onShowAll}>
+          Show all
+        </Anchor>
+      )}
     </div>
   );
 };
