@@ -70,11 +70,15 @@ const Discovery = ({ discoveryConfig }: DiscoveryProps) => {
       items.push({
         value: idx.toString(),
         label: extractLabel(n, idx),
-        configuration: n,
+        configuration: {
+          ...n,
+          studyNotLoadedMessage:
+            n.studyNotLoadedMessage ?? discoveryConfig.studyNotLoadedMessage,
+        },
       });
       return items;
     }, []);
-  }, [discoveryConfig.metadataConfig]);
+  }, [discoveryConfig.metadataConfig, discoveryConfig.studyNotLoadedMessage]);
 
   // a page opened with a study id in its URL starts on the tab of that study
   const studyId = useStudyIdFromWindow();
@@ -98,7 +102,13 @@ const Discovery = ({ discoveryConfig }: DiscoveryProps) => {
 
   return (
     <div className={mergedClassnames.root}>
-      {hasNoTab && <ErrorCard message={STUDY_NOT_LOADED_MESSAGE} />}
+      {hasNoTab && (
+        <ErrorCard
+          message={
+            discoveryConfig.studyNotLoadedMessage ?? STUDY_NOT_LOADED_MESSAGE
+          }
+        />
+      )}
       <Tabs
         className="w-full"
         value={metadataIndex}

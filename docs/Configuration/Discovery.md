@@ -200,14 +200,29 @@ Optionally, you can add authorization to the tabs by adding an "authz" member as
 If a user is not authorized to see the tab, it will not be shown. The resource uses the aborist rules
 engine to determine authorization, so a user authorized to access a parent resource path will be allowed to see the tab.
 
+## Message for a study that cannot be loaded (`studyNotLoadedMessage`)
+
+The text shown when the study of a link or a row does not exist or the user has no access to it. Set it next to
+`metadataConfig` for all tabs, or in a tab to override it there. Optional; the default text says "study".
+
+```json
+{
+  "studyNotLoadedMessage": "Unable to load the details for this data set.",
+  "metadataConfig": []
+}
+```
+
 ## Aggregations (`aggregations`)
 
 - Defines how data should be aggregated on the page, such as count of studies.
+- **name**: The label under the value.
+- **nameSingular**: The label when the value is 1, e.g. "Study". Optional, `name` by default.
 
 ```json
 "aggregations": [
   {
     "name": "Studies",
+    "nameSingular": "Study",
     "field": "_hdp_uid",
     "type": "count"
   }

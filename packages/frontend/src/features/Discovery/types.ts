@@ -297,6 +297,7 @@ export interface DiscoveryIndexConfig {
   studyField?: string;
   maxStudies?: number;
   label?: string;
+  studyNotLoadedMessage?: string; // overrides the message of DiscoveryConfig for this tab
   features: {
     advSearchFilters?: AdvancedSearchFilters;
     aiSearch?: boolean;
@@ -324,4 +325,5 @@ export interface DiscoveryConfig extends Gen3AppConfigData {
   tabType?: 'pills' | 'outline';
   classNames?: Record<string, string>; // top level tab type for multi index configurations
   metadataConfig: Array<DiscoveryIndexConfig>;
+  studyNotLoadedMessage?: string; // shown when the study of a link or row cannot be loaded
 }

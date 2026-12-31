@@ -165,9 +165,11 @@ const DiscoveryTable = ({
     ],
   );
   const onItemError = useCallback(() => {
-    setItemError(STUDY_NOT_LOADED_MESSAGE);
+    setItemError(
+      configuration.studyNotLoadedMessage ?? STUDY_NOT_LOADED_MESSAGE,
+    );
     setItemRequest(undefined);
-  }, []);
+  }, [configuration.studyNotLoadedMessage]);
   const onItemLoaded = useCallback(
     (item: JSONObject) => {
       if (!itemRequest) return;

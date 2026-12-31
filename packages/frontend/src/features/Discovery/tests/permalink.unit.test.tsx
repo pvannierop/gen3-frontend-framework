@@ -221,6 +221,20 @@ describe('Discovery opened with a study id in the URL', () => {
     expect(searchedKeywords()).toEqual([]);
   });
 
+  it.each(['UNKNOWN', 'CLOSED', 'OTHER_TYPE'])(
+    'shows the configured message once for %s',
+    async (id) => {
+      const message = 'Unable to load this data set.';
+      await openPage(`/Discovery/${id}`, {
+        ...config('MDSAllLocal'),
+        studyNotLoadedMessage: message,
+      });
+
+      expect(screen.getAllByText(message)).toHaveLength(1);
+      expect(screen.queryByText(STUDY_NOT_LOADED_MESSAGE)).toBeNull();
+    },
+  );
+
   it('shows one message for a study whose access level is not listed', async () => {
     await openPage('/Discovery/CLOSED', config('MDSAllLocal'));
 

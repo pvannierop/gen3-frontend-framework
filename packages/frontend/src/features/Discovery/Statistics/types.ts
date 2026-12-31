@@ -2,6 +2,7 @@ import { JSONValue } from '@gen3/core';
 
 export interface SummaryStatisticsConfig {
   name: string; // The name of the aggregation
+  nameSingular?: string; // The name when the value is 1, default name
   field: string; // Points to the field in the data
   type: 'sum' | 'count'; // The type of aggregation
   displayFunction?: string; // The display function to use

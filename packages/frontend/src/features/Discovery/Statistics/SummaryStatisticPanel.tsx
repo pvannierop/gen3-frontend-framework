@@ -1,6 +1,14 @@
 import React from 'react';
-import { SummaryStatistics } from './types';
+import { SummaryStatistics, SummaryStatisticsDisplayData } from './types';
 import StatisticRendererFactory from './StatisticsRendererFactory';
+
+const summaryLabel = ({
+  name,
+  nameSingular,
+  value,
+}: SummaryStatisticsDisplayData) =>
+  // the data loaders return the value as a string or a number
+  nameSingular && String(value) === '1' ? nameSingular : name;
 
 const BuildSummaryStatisticPanel = (summaries: SummaryStatistics = []) => {
   // TODO replace 'default' with a real value
@@ -11,7 +19,7 @@ const BuildSummaryStatisticPanel = (summaries: SummaryStatistics = []) => {
       <React.Fragment key={`stats-item-${summary.name}-${summary.field}`}>
         {element({
           value: summary.value ?? 'N/A',
-          label: summary.name,
+          label: summaryLabel(summary),
         })}
       </React.Fragment>
     ));
