@@ -89,7 +89,8 @@ Configurable features to enhance the user interface and functionality:
 - **pageTitle**: Toggle to display the page title.
 - **search**: Detailed configurations for search functionalities, including a search bar and tag dropdown.
   - **tagSearchDropdown**: the tag filter panel, with `enabled`, `collapsibleButtonText`, `categoryTypes` (the
-    categories that get a menu), `defaultOpen` (open the panel when the page opens) and `defaultSelectedTags`
+    categories that get a menu, with the tags of the studies that `authorization` lets the user see), `defaultOpen`
+    (open the panel when the page opens) and `defaultSelectedTags`
     (names of the tags selected when the page opens, and by Reset). For example, to show only current
     releases until the user clears the filter:
 
@@ -116,6 +117,7 @@ A link to one study is `/Discovery/<study id>`. With an `itemLoader`, the link o
 search of the page. On a page with [multiple tabs](#multiple-tabs), set it on every tab: the link opens the tab whose
 `guidType` is the `_guid_type` of the study's record. With `authorization` enabled, a link to a study whose access level is not in
 `supportedValues` gives a message instead.
+Closing the study takes its id out of the address.
 
 ```json
 "features": {

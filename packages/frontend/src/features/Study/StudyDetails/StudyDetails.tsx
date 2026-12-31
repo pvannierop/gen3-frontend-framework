@@ -8,6 +8,7 @@ import { useStudyContext } from '../StudyProvider';
 import StudyDetailsHeaderButtons from './StudyDetailsHeaderButtons';
 import { toString } from 'lodash';
 import { useDiscoveryContext } from '../../Discovery/DiscoveryProvider';
+import { clearStudyIdFromWindow } from '../../Discovery/utils/useStudyIdFromWindow';
 
 const StudyDetails = () => {
   const { discoveryConfig: config } = useDiscoveryContext();
@@ -64,6 +65,8 @@ const StudyDetails = () => {
 
   const handleClose = () => {
     close();
+    // with routeToStudyURL, the effect above changes the address
+    if (!shouldRouteToStudy) clearStudyIdFromWindow();
   };
 
   useEffect(() => {
@@ -90,7 +93,10 @@ const StudyDetails = () => {
       {hasStudyDetails && (
         <Drawer.Content className="pl-2">
           <Drawer.Header>
-            <StudyDetailsHeaderButtons onClose={close} permalink={permalink} />
+            <StudyDetailsHeaderButtons
+              onClose={handleClose}
+              permalink={permalink}
+            />
           </Drawer.Header>
           <Drawer.Body>
             {detailView ? (

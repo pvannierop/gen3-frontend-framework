@@ -442,7 +442,25 @@ export const useLoadAllData = ({
   const manualSortingAndPagination =
     getManualSortingAndPagination(discoveryConfig);
 
-  const tagCategoryData = processTagCategoryData(mdsData, discoveryConfig);
+  // what the user can get to by clearing the search and all filters: the access
+  // levels that the configuration doesn't enable stay hidden
+  const reachableData = useMemo(
+    () =>
+      discoveryConfig?.features?.authorization.enabled
+        ? filterByAccessLevels(
+            mdsData,
+            processSupportedAccessLevels(discoveryConfig),
+          )
+        : mdsData,
+    [mdsData, discoveryConfig],
+  );
+  const total = reachableData.length;
+
+  // only the tags that can give a result
+  const tagCategoryData = processTagCategoryData(
+    reachableData,
+    discoveryConfig,
+  );
 
   const { advancedSearchFilterValues } = useGetAdvancedSearchFilterValues({
     data: mdsData,
@@ -470,19 +488,6 @@ export const useLoadAllData = ({
     selectedAccessLevels,
     discoveryConfig?.features?.authorization.enabled,
   ]);
-
-  // what the user can get to by clearing the search and all filters: the access
-  // levels that the configuration doesn't enable stay hidden
-  const total = useMemo(
-    () =>
-      discoveryConfig?.features?.authorization.enabled
-        ? filterByAccessLevels(
-            mdsData,
-            processSupportedAccessLevels(discoveryConfig),
-          ).length
-        : mdsData.length,
-    [mdsData, discoveryConfig],
-  );
 
   // fully filtered data: search → access levels → tags
   const filteredByTags = useMemo(
