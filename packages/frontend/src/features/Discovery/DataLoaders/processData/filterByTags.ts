@@ -17,6 +17,14 @@ const filterByTags = (
     return studies;
   }
 
+  const alsoMatches =
+    config.features?.search?.tagSearchDropdown?.alsoMatches ?? {};
+  const matchingTags = new Set(
+    Object.keys(selectedTags)
+      .filter((tag) => selectedTags[tag])
+      .flatMap((tag) => [tag, ...(alsoMatches[tag] ?? [])]),
+  );
+
   return studies.filter((study) => {
     if (!study[tagField]) {
       return false;
@@ -24,7 +32,7 @@ const filterByTags = (
     if (!Array.isArray(study[tagField])) {
       return false;
     }
-    return study[tagField].some((tag: any) => selectedTags[tag.name]);
+    return study[tagField].some((tag: any) => matchingTags.has(tag?.name));
   });
 };
 

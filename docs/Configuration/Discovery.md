@@ -102,6 +102,10 @@ Configurable features to enhance the user interface and functionality:
     }
     ```
 
+    `alsoMatches` lists, per tag name, other tags whose studies the filter on that tag shows too. With
+    `"alsoMatches": { "Latest": ["Featured"] }` the filter `Latest` includes the studies tagged `Featured`. To keep
+    such a tag off the page, give it a category with `"display": false` in `tags.tagCategories`.
+
 ##### Item Loader
 
 - **itemLoader**: Name of the loader that gets one study by its id, for the details panel. Without it, the details come

@@ -253,6 +253,7 @@ interface TagSearchDropdown {
   categoryTypes?: string[];
   defaultOpen?: boolean; // tag panel open when the page opens
   defaultSelectedTags?: string[]; // tag names selected when the page opens
+  alsoMatches?: Record<string, string[]>; // per tag name, the other tags that selecting it also shows
 }
 
 export interface SearchConfig {
